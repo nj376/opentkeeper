@@ -1,0 +1,229 @@
+[
+  {
+    "id": "start",
+    "title": "Getting started",
+    "go": "Open Projects",
+    "entries": [
+      {
+        "question": "Where do I start?",
+        "answer": "Create a project in the **Projects** screen: a client and a name. Go back to the **Timer**, type what you are doing in the Action field, then click **Start**.",
+        "figure": {
+          "steps": [
+            ["Project", "A client and a name."],
+            ["Action", "What you are doing."],
+            ["Start", "The time is counted."]
+          ],
+          "caption": "Three steps, and off you go."
+        }
+      },
+      {
+        "question": "What do project, action, slice and tag mean?",
+        "answer": "A **project** is a job for a client. An **action** is what you are doing, for example DEV or CALL. A **slice** is a period of time, with a start and an end. A **tag** groups several actions on one line of the time sheet, for example DEVELOPMENT."
+      },
+      {
+        "question": "Where is my data?",
+        "answer": "In the folder shown at the bottom left. Time is kept in `journal-2026.csv`, one file per year. Projects are in `dossiers.json`, tags in `tags.json`. Everything opens without the app."
+      }
+    ]
+  },
+  {
+    "id": "timer",
+    "title": "Timer",
+    "go": "Open the Timer",
+    "entries": [
+      {
+        "question": "What is the difference between Pause and Stop?",
+        "answer": "Both record the end time. After **Pause**, the project and the action stay on screen and **Resume** opens a new slice. After **Stop**, you can choose something else.",
+        "figure": {
+          "bars": [
+            [
+              "DEV",
+              [
+                [0, 40, "09:00 to 10:00", "on"],
+                [40, 14, "Pause", ""],
+                [54, 46, "10:20 to 11:30", "on"]
+              ]
+            ]
+          ],
+          "caption": "One pause, two lines in the journal: 1 h 00 and 1 h 10."
+        }
+      },
+      {
+        "question": "Why does the timer start from zero after a pause?",
+        "answer": "It shows the current slice. The earlier time is not lost: it is counted in “Today”, in the month and in the project total.",
+        "figure": {
+          "steps": [
+            ["0 h 25", "the current slice, shown in large"],
+            ["2 h 10", "the slices before the pause"],
+            ["2 h 35", "today's total"]
+          ],
+          "caption": "The large timer only shows the first value."
+        }
+      },
+      {
+        "question": "How do I switch to another action?",
+        "answer": "Click **Stop**, choose the project and the action, then **Start**. The project and the action cannot be changed while the timer is running."
+      },
+      {
+        "question": "Can I track two things at once?",
+        "answer": "Yes, with **Add a parallel task**, once the main timer is started. Each task counts in full: one hour of DEV during one hour of BUILD makes two hours.",
+        "figure": {
+          "bars": [
+            [
+              "DEV",
+              [
+                [10, 60, "1 h 00", "on"]
+              ]
+            ],
+            [
+              "BUILD",
+              [
+                [30, 60, "1 h 00", "soft"]
+              ]
+            ]
+          ],
+          "caption": "Both count in full: 2 h 00 in total."
+        }
+      },
+      {
+        "question": "What happens if I quit the app with a timer running?",
+        "answer": "The slice stays open in the journal. At the next launch, the app asks what to do with it: let it run, stop it now, or give the real end time. **Later** changes nothing and leaves a reminder in the Timer screen.",
+        "figure": {
+          "steps": [
+            ["Let it run", "Nothing is changed."],
+            ["Stop", "The slice ends now."],
+            ["Real time", "You give the actual end."]
+          ],
+          "caption": "The three choices offered at launch."
+        }
+      },
+      {
+        "question": "What is mini mode for?",
+        "answer": "It is a small window to keep in sight. The pin keeps it on top of the others, and the button next to it opens the full window again."
+      }
+    ]
+  },
+  {
+    "id": "dossiers",
+    "title": "Projects",
+    "go": "Open Projects",
+    "entries": [
+      {
+        "question": "Can I rename a client or a project?",
+        "answer": "No, not from the app. The pencil only edits the note of the project."
+      },
+      {
+        "question": "What does closing do?",
+        "answer": "It stops the timers of the project, generates the last time sheet, then removes the project from the Timer. **This is final**. The time stays in the journal, and you can still generate time sheets.",
+        "figure": {
+          "steps": [
+            ["Timers", "They are stopped."],
+            ["Time sheet", "The last one is generated."],
+            ["Project", "It leaves the Timer."]
+          ],
+          "caption": "In this order, once you confirm."
+        }
+      },
+      {
+        "question": "Why is a project reported as missing?",
+        "answer": "It is in the journal but not in the list of projects, for example after an edit by hand. Its time is counted. **Create this project** adds it to the list."
+      }
+    ]
+  },
+  {
+    "id": "journal",
+    "title": "Journal",
+    "go": "Open the Journal",
+    "entries": [
+      {
+        "question": "I forgot to start the timer. What can I do?",
+        "answer": "Click **Add a slice** in the Journal, or **Manual entry…** in the Timer, then give the date, the start and the end."
+      },
+      {
+        "question": "How do I correct or delete a slice?",
+        "answer": "Click the pencil at the end of the line. Deleting asks for a confirmation. After that, only the Dropbox history can bring the line back."
+      },
+      {
+        "question": "What happens at midnight?",
+        "answer": "A slice that crosses midnight is cut into two lines: the first ends at 23:59, the second starts at 00:00. One minute is therefore not counted.",
+        "figure": {
+          "bars": [
+            [
+              "21 December, then 22 December",
+              [
+                [8, 46, "22:30 to 23:59", "on"],
+                [55, 37, "00:00 to 01:15", "soft"]
+              ]
+            ]
+          ],
+          "caption": "One line per day, cut at midnight."
+        }
+      },
+      {
+        "question": "Why is a line unreadable?",
+        "answer": "Its format is not recognized, for example a time such as 25:10. It is neither counted nor changed. Click **Correct** to fix it."
+      },
+      {
+        "question": "Can I edit the file by hand?",
+        "answer": "Yes. Keep six columns separated by semicolons, dates such as `2026-12-21` and times such as `09:05`. The app reads the file again every 10 seconds and before each change."
+      }
+    ]
+  },
+  {
+    "id": "sheets",
+    "title": "Time sheets",
+    "go": "Open Time sheets",
+    "entries": [
+      {
+        "question": "How do I generate a time sheet?",
+        "answer": "Choose the project and the period, file each action under a tag, check the preview, then click **Generate the time sheet**. The file is stored by year, client and project."
+      },
+      {
+        "question": "Why is the Generate button greyed out?",
+        "answer": "An action has no tag yet, or the period holds no finished time."
+      },
+      {
+        "question": "How is the total rounded?",
+        "answer": "Days and tags are exact, to the minute. Only the billed total is rounded, up to the next hour: 15:19 becomes 16 h.",
+        "figure": {
+          "steps": [
+            ["15:19", "the exact time"],
+            ["16 h", "the billed total"]
+          ],
+          "caption": "A started hour counts in full."
+        }
+      },
+      {
+        "question": "What are the hours that are in no final time sheet?",
+        "answer": "Time you may not have billed. A time sheet only covers the days before it was generated: if you generate it before the end of the month, generate it again afterwards."
+      },
+      {
+        "question": "How do I add my logo?",
+        "answer": "In **Settings**, open the Excel template, add your logo to the sheet and save. Keep the markers between double braces: the app replaces them with the values. To get the original template back, move your file away: a new one will be created."
+      }
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Two Macs and settings",
+    "go": "Open Settings",
+    "entries": [
+      {
+        "question": "How do I use the app on two Macs?",
+        "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme and the pauses belong to each Mac."
+      },
+      {
+        "question": "What should I do with a conflicted copy?",
+        "answer": "Dropbox creates one when both Macs wrote at the same time. The app does not count it. Open both files, copy the missing lines into the original, then delete the copy."
+      },
+      {
+        "question": "What happens if I change the root folder?",
+        "answer": "The app reads and writes in the new folder. The old one is neither moved nor changed. Stop the running timers first."
+      },
+      {
+        "question": "How do I update the app?",
+        "answer": "A banner tells you when a version is available. Copy the command, paste it in the Terminal, then restart the app. Nothing installs by itself."
+      }
+    ]
+  }
+]

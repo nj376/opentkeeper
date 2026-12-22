@@ -1,0 +1,23 @@
+name: tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.x"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ".[test]"
+      - run: pytest -q
+      # The installed package, not the checkout: page, fonts and translations included.
+      - run: python -I -c "from opentkeeper.app import UI; assert all((UI / f).exists() for f in ('index.html', 'icon.png', 'fonts/Archivo.ttf', 'i18n/fr.json'))"

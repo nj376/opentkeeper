@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opentkeeper"
+description = "Desktop time tracker for macOS: time per client project and action, Excel time sheets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Philippe Buschini" }]
+# Pillow: without it openpyxl silently drops the images of the template.
+dependencies = ["openpyxl>=3.1.5", "packaging", "pillow", "pywebview>=6"]
+
+classifiers = [
+    "Environment :: MacOS X",
+    "Operating System :: MacOS",
+    "Natural Language :: English",
+    "Natural Language :: French",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+opentkeeper = "opentkeeper.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/nj376/opentkeeper"
+
+[tool.setuptools.dynamic]
+version = { attr = "opentkeeper.__version__" }
+
+[tool.setuptools.package-data]
+opentkeeper = ["ui/**/*"]
+
+[tool.setuptools.packages.find]
+include = ["opentkeeper*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

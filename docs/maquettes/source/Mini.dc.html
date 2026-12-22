@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenTKeeper, mode mini</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.live{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 360px; min-height: 580px; box-sizing: border-box; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; background: {{c.surface}}; color: {{c.text}}; font-family: Figtree, -apple-system, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; font-family: Archivo, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -0.01em">OpenTKeeper<i style="display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: {{c.brand}}"></i></span>
+<button type="button" aria-label="Garder au premier plan" style="display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: {{c.surface2}}; color: {{c.brand}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 17v5M9 3h6l-1 7 4 3H6l4-3z"/></svg></button>
+<button type="button" aria-label="Ouvrir la fenêtre complète" style="display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: {{c.muted}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+</div>
+
+<label style="display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: {{c.muted}}">Dossier
+<span style="display: flex; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid {{c.border}}; border-radius: 9px; background: {{c.field}}; font-size: 13.5px; font-weight: 600; color: {{c.text}}">DUPONT<span style="margin: 0 6px; color: {{c.muted}}; font-weight: 400">·</span>REFONTE SITE<span style="flex: 1"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; color: {{c.muted}}"><path d="M6 9l6 6 6-6"/></svg></span></label>
+
+<label style="display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: {{c.muted}}">Action
+<input value="DEV" style="box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid {{c.border}}; border-radius: 9px; background: {{c.field}}; font-size: 13.5px; font-weight: 600; color: {{c.text}}; text-transform: uppercase"></label>
+
+<div style="margin-top: 2px">
+<span style="display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 9px; border-radius: 999px; background: {{s.pillBg}}; color: {{s.pillFg}}; font-size: 12px; font-weight: 600"><i class="live" style="width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: {{s.anim}}"></i>{{s.pill}}</span>
+<div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: {{s.timeCol}}">01:42:18</div>
+<div style="font-size: 12px; color: {{c.muted}}">depuis le dernier Start</div>
+</div>
+
+<div style="display: flex; gap: 8px">
+<button type="button" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; background: {{c.text}}; color: {{c.surface}}; font-weight: 600"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.icon}}"/></svg>{{s.btn}}</button>
+<button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid {{c.border}}; border-radius: 10px; background: {{c.surface}}; font-weight: 500"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>Stop</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="padding: 10px 12px; border: 1px solid {{c.border}}; border-radius: 12px"><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.muted}}">Aujourd'hui</div><div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px">4 h 55</div></div>
+<div style="padding: 10px 12px; border: 1px solid {{c.border}}; border-radius: 12px"><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.muted}}">Décembre</div><div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px">38 h 20</div></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid {{c.border}}; border-radius: 12px; background: {{c.sidebar}}">
+<div style="flex: 1; min-width: 0"><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.muted}}">En parallèle</div><div style="font-weight: 700; font-size: 13px">COMPILATION</div></div>
+<span style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums">00:12:40</span>
+<button type="button" aria-label="Mettre en pause la compilation" style="display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid {{c.border}}; border-radius: 8px; background: {{c.surface}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M9 5v14M15 5v14"/></svg></button>
+<button type="button" aria-label="Arrêter la compilation" style="display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid {{c.border}}; border-radius: 8px; background: {{c.surface}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M6 6h12v12H6z"/></svg></button>
+</div>
+
+<button type="button" style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: 1px dashed {{c.border}}; border-radius: 10px; background: none; color: {{c.muted}}; font-size: 13.5px; font-weight: 500"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 5v14M5 12h14"/></svg>Lancer une action en parallèle</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["UCIE clair","UCIE graphite"],"default":"UCIE clair"},"etat":{"editor":"enum","options":["En cours","En pause"],"default":"En cours"},"$preview":{"width":360,"height":580}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      'UCIE clair': { surface: '#ffffff', surface2: '#f2eee8', sidebar: '#f7f4ef', field: '#ffffff', text: '#18181b', muted: '#6b665f', border: '#e6e0d7', brand: '#e2001a', errBg: '#fdecea', warn: '#94600f', warnBg: '#fbf0dc' },
+      'UCIE graphite': { surface: '#1e1d1b', surface2: '#2b2926', sidebar: '#1a1918', field: '#161514', text: '#f3f1ed', muted: '#a39e97', border: '#33302c', brand: '#ef5350', errBg: '#3a1f1d', warn: '#e7b765', warnBg: '#3a2f1b' }
+    };
+    const c = T[this.props.theme ?? 'UCIE clair'] || T['UCIE clair'];
+    const paused = (this.props.etat ?? 'En cours') === 'En pause';
+    const s = paused
+      ? { pill: 'En pause depuis 15:42', pillBg: c.warnBg, pillFg: c.warn, anim: 'none', btn: 'Reprendre', icon: 'M7 4l13 8-13 8z', timeCol: c.muted }
+      : { pill: 'En cours depuis 14:00', pillBg: c.errBg, pillFg: c.brand, anim: 'pulse 1.6s infinite', btn: 'Pause', icon: 'M9 5v14M15 5v14', timeCol: c.text };
+    return { c, s };
+  }
+}
+</script>
+</body>
+</html>

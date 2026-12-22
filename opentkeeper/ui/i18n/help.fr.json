@@ -1,0 +1,229 @@
+[
+  {
+    "id": "start",
+    "title": "Pour commencer",
+    "go": "Ouvrir les Dossiers",
+    "entries": [
+      {
+        "question": "Par quoi commencer ?",
+        "answer": "Créez un dossier dans l'écran **Dossiers** : un client et un nom. Revenez au **Chrono**, tapez ce que vous faites dans le champ Action, puis cliquez sur **Start**.",
+        "figure": {
+          "steps": [
+            ["Dossier", "Un client et un nom."],
+            ["Action", "Ce que vous faites."],
+            ["Start", "Le temps est compté."]
+          ],
+          "caption": "Trois gestes, et c'est parti."
+        }
+      },
+      {
+        "question": "Que veulent dire dossier, action, tranche et tag ?",
+        "answer": "Un **dossier** est un travail pour un client. Une **action** est ce que vous faites, par exemple DEV ou CALL. Une **tranche** est une période de temps, avec un début et une fin. Un **tag** regroupe plusieurs actions sur une ligne de la time sheet, par exemple DÉVELOPPEMENT."
+      },
+      {
+        "question": "Où sont mes données ?",
+        "answer": "Dans le dossier affiché en bas à gauche. Le temps est dans `journal-2026.csv`, un fichier par année. Les dossiers sont dans `dossiers.json`, les tags dans `tags.json`. Tout s'ouvre sans l'appli."
+      }
+    ]
+  },
+  {
+    "id": "timer",
+    "title": "Chrono",
+    "go": "Ouvrir le Chrono",
+    "entries": [
+      {
+        "question": "Quelle différence entre Pause et Stop ?",
+        "answer": "Les deux enregistrent l'heure de fin. Après **Pause**, le dossier et l'action restent affichés et **Reprendre** ouvre une nouvelle tranche. Après **Stop**, vous pouvez choisir autre chose.",
+        "figure": {
+          "bars": [
+            [
+              "DEV",
+              [
+                [0, 40, "09:00 à 10:00", "on"],
+                [40, 14, "Pause", ""],
+                [54, 46, "10:20 à 11:30", "on"]
+              ]
+            ]
+          ],
+          "caption": "Une pause, deux lignes dans le journal : 1 h 00 et 1 h 10."
+        }
+      },
+      {
+        "question": "Pourquoi le chrono repart-il de zéro après une pause ?",
+        "answer": "Il montre la tranche en cours. Le temps d'avant n'est pas perdu : il est compté dans « Aujourd'hui », dans le mois et dans le cumul du dossier.",
+        "figure": {
+          "steps": [
+            ["0 h 25", "la tranche en cours, affichée en grand"],
+            ["2 h 10", "les tranches d'avant la pause"],
+            ["2 h 35", "le total d'aujourd'hui"]
+          ],
+          "caption": "Le grand chrono ne montre que la première valeur."
+        }
+      },
+      {
+        "question": "Comment changer d'action ?",
+        "answer": "Cliquez sur **Stop**, choisissez le dossier et l'action, puis **Start**. Le dossier et l'action ne se changent pas pendant que le chrono tourne."
+      },
+      {
+        "question": "Puis-je mesurer deux choses à la fois ?",
+        "answer": "Oui, avec **Ajouter une tâche en parallèle**, quand le chrono principal est lancé. Chaque tâche compte en entier : une heure de DEV pendant une heure de COMPILATION donne deux heures.",
+        "figure": {
+          "bars": [
+            [
+              "DEV",
+              [
+                [10, 60, "1 h 00", "on"]
+              ]
+            ],
+            [
+              "COMPILATION",
+              [
+                [30, 60, "1 h 00", "soft"]
+              ]
+            ]
+          ],
+          "caption": "Les deux comptent en entier : 2 h 00 au total."
+        }
+      },
+      {
+        "question": "Que se passe-t-il si je quitte l'appli avec un chrono en marche ?",
+        "answer": "La tranche reste ouverte dans le journal. Au prochain lancement, l'appli vous demande quoi en faire : la laisser tourner, l'arrêter maintenant, ou indiquer l'heure de fin réelle. **Plus tard** ne change rien et laisse un rappel dans l'écran Chrono.",
+        "figure": {
+          "steps": [
+            ["Laisser tourner", "Rien n'est modifié."],
+            ["Arrêter", "La tranche finit maintenant."],
+            ["Heure réelle", "Vous donnez la vraie fin."]
+          ],
+          "caption": "Les trois choix proposés au lancement."
+        }
+      },
+      {
+        "question": "À quoi sert le mode mini ?",
+        "answer": "C'est une petite fenêtre à garder sous les yeux. L'épingle la maintient au premier plan, le bouton d'à côté rouvre la fenêtre complète."
+      }
+    ]
+  },
+  {
+    "id": "dossiers",
+    "title": "Dossiers",
+    "go": "Ouvrir les Dossiers",
+    "entries": [
+      {
+        "question": "Puis-je renommer un client ou un dossier ?",
+        "answer": "Non, pas depuis l'appli. Le crayon permet seulement de modifier la note du dossier."
+      },
+      {
+        "question": "Que fait la clôture ?",
+        "answer": "Elle arrête les chronos du dossier, génère la dernière time sheet, puis retire le dossier du Chrono. **C'est définitif**. Le temps reste dans le journal, et vous pouvez encore générer des time sheets.",
+        "figure": {
+          "steps": [
+            ["Chronos", "Ils sont arrêtés."],
+            ["Time sheet", "La dernière est générée."],
+            ["Dossier", "Il quitte le Chrono."]
+          ],
+          "caption": "Dans cet ordre, après votre confirmation."
+        }
+      },
+      {
+        "question": "Pourquoi un dossier est-il signalé comme absent ?",
+        "answer": "Il figure dans le journal, mais pas dans la liste des dossiers, par exemple après une modification à la main. Son temps est compté. **Créer ce dossier** l'ajoute à la liste."
+      }
+    ]
+  },
+  {
+    "id": "journal",
+    "title": "Journal",
+    "go": "Ouvrir le Journal",
+    "entries": [
+      {
+        "question": "J'ai oublié de lancer le chrono. Que faire ?",
+        "answer": "Cliquez sur **Ajouter une tranche** dans le Journal, ou sur **Saisie manuelle…** dans le Chrono, puis donnez la date, le début et la fin."
+      },
+      {
+        "question": "Comment corriger ou supprimer une tranche ?",
+        "answer": "Cliquez sur le crayon au bout de la ligne. La suppression demande une confirmation. Ensuite, seul l'historique de Dropbox permet de retrouver la ligne."
+      },
+      {
+        "question": "Que se passe-t-il à minuit ?",
+        "answer": "Une tranche qui passe minuit est coupée en deux lignes : la première finit à 23:59, la seconde commence à 00:00. Une minute n'est donc pas comptée.",
+        "figure": {
+          "bars": [
+            [
+              "21 décembre, puis 22 décembre",
+              [
+                [8, 46, "22:30 à 23:59", "on"],
+                [55, 37, "00:00 à 01:15", "soft"]
+              ]
+            ]
+          ],
+          "caption": "Une ligne par jour, coupée à minuit."
+        }
+      },
+      {
+        "question": "Pourquoi une ligne est-elle illisible ?",
+        "answer": "Son format n'est pas reconnu, par exemple une heure comme 25:10. Elle n'est ni comptée ni modifiée. Cliquez sur **Corriger** pour la réparer."
+      },
+      {
+        "question": "Puis-je modifier le fichier à la main ?",
+        "answer": "Oui. Gardez six colonnes séparées par des points-virgules, les dates comme `2026-12-21` et les heures comme `09:05`. L'appli relit le fichier toutes les 10 secondes et avant chaque changement."
+      }
+    ]
+  },
+  {
+    "id": "sheets",
+    "title": "Time sheets",
+    "go": "Ouvrir les Time sheets",
+    "entries": [
+      {
+        "question": "Comment générer une time sheet ?",
+        "answer": "Choisissez le dossier et la période, rangez chaque action sous un tag, vérifiez l'aperçu, puis cliquez sur **Générer la time sheet**. Le fichier est rangé par année, client et dossier."
+      },
+      {
+        "question": "Pourquoi le bouton Générer est-il grisé ?",
+        "answer": "Une action n'a pas encore de tag, ou la période ne contient aucun temps terminé."
+      },
+      {
+        "question": "Comment le total est-il arrondi ?",
+        "answer": "Les jours et les tags sont exacts, à la minute. Seul le total facturé est arrondi, à l'heure supérieure : 15:19 devient 16 h.",
+        "figure": {
+          "steps": [
+            ["15:19", "le temps exact"],
+            ["16 h", "le total facturé"]
+          ],
+          "caption": "L'heure entamée compte en entier."
+        }
+      },
+      {
+        "question": "Que sont les heures absentes de toute time sheet définitive ?",
+        "answer": "Du temps que vous n'avez peut-être pas facturé. Une time sheet ne couvre que les jours d'avant sa génération : si vous la générez avant la fin du mois, générez-la de nouveau ensuite."
+      },
+      {
+        "question": "Comment mettre mon logo ?",
+        "answer": "Dans les **Réglages**, ouvrez le modèle Excel, ajoutez votre logo dans la feuille et enregistrez. Gardez les repères entre doubles accolades : l'appli les remplace par les valeurs. Pour retrouver le modèle d'origine, déplacez votre fichier : un nouveau sera créé."
+      }
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Deux Mac et réglages",
+    "go": "Ouvrir les Réglages",
+    "entries": [
+      {
+        "question": "Comment utiliser l'appli sur deux Mac ?",
+        "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème et les pauses restent propres à chaque Mac."
+      },
+      {
+        "question": "Que faire d'une copie en conflit ?",
+        "answer": "Dropbox en crée une quand les deux Mac ont écrit en même temps. L'appli ne la compte pas. Ouvrez les deux fichiers, recopiez dans l'original les lignes qui lui manquent, puis supprimez la copie."
+      },
+      {
+        "question": "Que se passe-t-il si je change de dossier racine ?",
+        "answer": "L'appli lit et écrit dans le nouveau dossier. L'ancien n'est ni déplacé ni modifié. Arrêtez d'abord les chronos en marche."
+      },
+      {
+        "question": "Comment mettre l'appli à jour ?",
+        "answer": "Un bandeau vous prévient quand une version est disponible. Copiez la commande, collez-la dans le Terminal, puis relancez l'appli. Rien ne s'installe tout seul."
+      }
+    ]
+  }
+]

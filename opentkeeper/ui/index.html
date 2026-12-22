@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>OpenTKeeper</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body hidden>
+
+<nav class="sidebar" id="nav" data-i18n-label="nav.label">
+  <button type="button" class="brand" id="brand" data-i18n-label="nav.about">
+    <span class="app-icon" aria-hidden="true">T</span>
+    <span class="product">OpenTKeeper<i class="dot"></i></span>
+  </button>
+  <div id="nav-items" class="nav-items"></div>
+  <div class="segmented" role="group" data-i18n-label="nav.language">
+    <button type="button" data-language="fr" lang="fr">Français</button>
+    <button type="button" data-language="en" lang="en">English</button>
+  </div>
+  <div class="storage" id="storage">
+    <svg class="i"><use href="#cloud"/></svg>
+    <span><span id="storage-text"></span><br><span class="mono" id="storage-path"></span></span>
+  </div>
+</nav>
+
+<div class="update" id="update" role="status" hidden>
+  <b id="update-title"></b>
+  <span class="grow"><span data-i18n="update.command"></span> <span class="mono" id="update-command"></span></span>
+  <button type="button" class="btn small" id="copy-command" data-i18n="update.copy"></button>
+  <a class="btn small" id="update-page" target="_blank" data-i18n="update.news"></a>
+  <button type="button" class="btn small" id="hide-update" data-i18n="update.later"></button>
+</div>
+
+<main id="welcome" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="welcome.title"></h1>
+    <p data-i18n="welcome.subtitle"></p>
+  </div></header>
+  <div class="content">
+    <p class="callout warn" id="missing-root" hidden></p>
+    <section class="card">
+      <p class="label" data-i18n="welcome.suggested"></p>
+      <p class="mono" id="suggested-root"></p>
+      <p class="muted" data-i18n="welcome.explanation"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="use-root" data-i18n="welcome.use"></button>
+        <button type="button" class="btn" id="choose-root" data-i18n="welcome.choose"></button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="timer" data-screen="timer" hidden>
+  <div class="mini-bar mini-only">
+    <span class="product">OpenTKeeper<i class="dot"></i></span>
+    <span class="spacer"></span>
+    <button type="button" class="pill running" id="mini-update" hidden></button>
+    <button type="button" class="tool" id="pin" data-i18n-label="mini.pin"><svg class="i" aria-hidden="true"><use href="#pin-icon"/></svg></button>
+    <button type="button" class="tool" id="expand" data-i18n-label="mini.expand"><svg class="i" aria-hidden="true"><use href="#expand-icon"/></svg></button>
+  </div>
+  <header><div class="grow">
+    <h1 data-i18n="timer.title"></h1>
+    <p data-i18n="timer.subtitle"></p>
+  </div>
+    <button type="button" class="btn" id="shrink"><svg class="i"><use href="#shrink-icon"/></svg><span data-i18n="mini.open"></span></button>
+    <button type="button" class="btn" id="manual-entry"><svg class="i"><use href="#pencil"/></svg><span data-i18n="timer.manual"></span></button>
+  <button type="button" class="btn help-button" data-help="timer" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content">
+    <p class="callout warn" id="conflicts" hidden></p>
+    <div id="left-open" class="stack"></div>
+
+    <form novalidate class="card" id="main-form" data-i18n-label="timer.main">
+      <div class="fields">
+        <label><span data-i18n="field.dossier"></span>
+          <span class="select"><select id="dossier"></select><svg class="i"><use href="#chevron"/></svg></span></label>
+        <label><span data-i18n="field.action"></span>
+          <input id="action" list="actions" autocomplete="off" spellcheck="false"></label>
+        <datalist id="actions"></datalist>
+        <datalist id="clients"></datalist>
+      </div>
+      <div class="clock-row">
+        <div class="grow">
+          <span class="pill" id="status"></span>
+          <div class="clock" id="clock" role="timer">00:00:00</div>
+          <small class="muted mini-only" id="since-start" data-i18n="mini.since_start"></small>
+        </div>
+        <div class="actions" id="main-actions"></div>
+      </div>
+    </form>
+
+    <div id="parallel" class="stack"></div>
+    <button type="button" class="dashed" id="add-parallel"><svg class="i"><use href="#plus"/></svg><span data-i18n="parallel.add"></span></button>
+    <form novalidate class="card" id="parallel-form" data-i18n-label="parallel.add" hidden>
+      <div class="fields">
+        <label><span data-i18n="field.dossier"></span>
+          <span class="select"><select id="parallel-dossier"></select><svg class="i"><use href="#chevron"/></svg></span></label>
+        <label><span data-i18n="field.action"></span>
+          <input id="parallel-action" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="actions end">
+        <button type="button" class="btn" id="cancel-parallel" data-i18n="common.cancel"></button>
+        <button type="submit" class="btn primary"><svg class="i"><use href="#play"/></svg><span data-i18n="timer.start"></span></button>
+      </div>
+    </form>
+
+    <div class="stats" id="stats"></div>
+    <section id="today-list">
+      <h2 class="label" id="today"></h2>
+      <div class="list" id="slices"></div>
+    </section>
+  </div>
+</main>
+
+<main id="journal-screen" data-screen="journal" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="journal.title"></h1>
+    <p id="journal-subtitle"></p>
+  </div>
+    <button type="button" class="btn primary" id="add-slice"><svg class="i"><use href="#plus"/></svg><span data-i18n="journal.add"></span></button>
+  <button type="button" class="btn help-button" data-help="journal" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content split">
+    <div class="stack main-column">
+      <div class="filters">
+        <span class="select"><select id="filter-dossier" data-i18n-label="field.dossier"></select><svg class="i"><use href="#chevron"/></svg></span>
+        <span class="select"><select id="filter-period" data-i18n-label="field.period"></select><svg class="i"><use href="#chevron"/></svg></span>
+      </div>
+      <div id="bad-lines" class="stack"></div>
+      <div class="list table">
+        <table>
+          <thead><tr>
+            <th data-i18n="field.date"></th><th data-i18n="field.dossier"></th><th data-i18n="field.action"></th>
+            <th data-i18n="field.start"></th><th data-i18n="field.end"></th><th class="right" data-i18n="field.duration"></th>
+            <th data-i18n-label="journal.correct"></th>
+          </tr></thead>
+          <tbody id="journal-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <form novalidate id="slice-form" class="panel" aria-labelledby="slice-title" hidden>
+      <h2 id="slice-title"></h2>
+      <p class="muted" id="slice-origin"></p>
+      <label><span data-i18n="field.dossier"></span>
+        <span class="select"><select id="slice-dossier"></select><svg class="i"><use href="#chevron"/></svg></span></label>
+      <label><span data-i18n="field.action"></span><input id="slice-action" autocomplete="off" spellcheck="false"></label>
+      <label><span data-i18n="field.date"></span><input id="slice-date" type="date"></label>
+      <div class="fields">
+        <label><span data-i18n="field.start"></span><input id="slice-start" type="time"></label>
+        <label><span data-i18n="field.end"></span><input id="slice-end" type="time"></label>
+      </div>
+      <div class="callout note" id="slice-preview" hidden></div>
+      <p class="callout err" id="slice-error" role="alert" hidden></p>
+      <div class="actions end" id="slice-actions">
+        <button type="button" class="link-danger" id="delete-slice" data-i18n="slice.delete"></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancel-slice" data-i18n="common.cancel"></button>
+        <button type="submit" class="btn primary" data-i18n="slice.save"></button>
+      </div>
+      <div class="callout warn" id="delete-confirm" role="alert" hidden>
+        <p><b data-i18n="slice.delete_question"></b> <span data-i18n="slice.delete_explanation"></span></p>
+        <div class="actions end">
+          <button type="button" class="btn" id="keep-slice" data-i18n="common.cancel"></button>
+          <button type="button" class="btn danger" id="confirm-delete" data-i18n="slice.delete_confirm"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<main data-screen="dossiers" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="projects.title"></h1>
+    <p data-i18n="projects.subtitle"></p>
+  </div>
+    <button type="button" class="btn help-button" data-help="dossiers" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content split">
+    <div class="stack main-column">
+      <div class="bar">
+        <div class="segmented" role="group" data-i18n-label="projects.filter">
+          <button type="button" data-tab="active"></button>
+          <button type="button" data-tab="closed"></button>
+        </div>
+        <span class="spacer"></span><small class="muted" data-i18n="projects.all_years"></small>
+      </div>
+      <div class="callout ok" id="closed-done" role="status" hidden></div>
+      <div id="unknown-projects" class="stack"></div>
+      <div id="projects" class="stack"></div>
+    </div>
+    <form novalidate id="dossier-form" class="panel tinted" aria-labelledby="dossier-title">
+      <h2 id="dossier-title" data-i18n="dossier.new"></h2>
+      <label><span data-i18n="field.client"></span>
+        <input id="new-client" list="clients" autocomplete="off" spellcheck="false">
+        <small data-i18n="dossier.client_help"></small></label>
+      <label><span data-i18n="field.name"></span>
+        <input id="new-name" autocomplete="off" spellcheck="false">
+        <small data-i18n="dossier.name_help"></small></label>
+      <p class="callout err" id="dossier-error" role="alert" hidden></p>
+      <button type="submit" class="btn primary" data-i18n="dossier.create"></button>
+    </form>
+    <form novalidate id="note-form" class="panel tinted" aria-labelledby="note-title" hidden>
+      <h2 id="note-title" data-i18n="dossier.edit"></h2>
+      <p class="muted" id="note-dossier"></p>
+      <label><span data-i18n="field.note"></span>
+        <textarea id="note" rows="5"></textarea>
+        <small data-i18n="dossier.note_help"></small></label>
+      <div class="actions end">
+        <button type="button" class="btn" id="cancel-note" data-i18n="common.cancel"></button>
+        <button type="submit" class="btn primary" data-i18n="slice.save"></button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<main data-screen="sheets" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="sheet.title"></h1>
+    <p data-i18n="sheet.subtitle"></p>
+  </div>
+    <button type="button" class="btn help-button" data-help="sheets" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content" id="sheet-empty" hidden><p class="muted" data-i18n="sheet.no_dossier"></p></div>
+  <div class="content split" id="sheet-body">
+    <div class="stack sheet-side">
+      <label><span data-i18n="field.dossier"></span>
+        <span class="select"><select id="sheet-dossier"></select><svg class="i"><use href="#chevron"/></svg></span></label>
+      <div class="stack tight">
+        <span class="field-name" data-i18n="field.period"></span>
+        <div class="segmented" role="group" data-i18n-label="field.period">
+          <button type="button" data-period="previous" data-i18n="sheet.previous"></button>
+          <button type="button" data-period="current" data-i18n="sheet.current"></button>
+          <button type="button" data-period="custom" data-i18n="sheet.custom"></button>
+        </div>
+        <small class="muted" id="sheet-range"></small>
+        <div class="fields" id="sheet-dates" hidden>
+          <label><span data-i18n="sheet.from"></span><input id="sheet-first" type="date"></label>
+          <label><span data-i18n="sheet.to"></span><input id="sheet-last" type="date"></label>
+        </div>
+      </div>
+      <div>
+        <h2 class="label" data-i18n="sheet.file_actions"></h2>
+        <div class="list" id="sheet-actions"></div>
+        <button type="button" class="btn small" id="new-tag"><svg class="i"><use href="#plus"/></svg><span data-i18n="sheet.new_tag"></span></button>
+        <form novalidate id="tag-form" class="bar" hidden>
+          <input id="tag-name" autocomplete="off" spellcheck="false" data-i18n-label="sheet.tag_name">
+          <button type="button" class="btn small" id="cancel-tag" data-i18n="common.cancel"></button>
+          <button type="submit" class="btn small primary" data-i18n="sheet.create_tag"></button>
+        </form>
+      </div>
+    </div>
+    <div class="stack main-column">
+      <div class="bar"><h2 class="label" data-i18n="sheet.preview"></h2><span class="spacer"></span><span class="tag" data-i18n="sheet.rounding"></span></div>
+      <div class="list table"><table class="figures" id="sheet-table"></table></div>
+      <div id="sheet-notes" class="stack"></div>
+      <div class="output" id="sheet-output">
+        <svg class="i"><use href="#folder"/></svg>
+        <span class="mono grow" id="sheet-path"></span>
+        <button type="button" class="btn primary" id="generate"><svg class="i"><use href="#sheet"/></svg><span data-i18n="sheet.generate"></span></button>
+      </div>
+      <div class="callout warn" id="overwrite" role="alert" hidden>
+        <p><b data-i18n="sheet.exists"></b> <span data-i18n="sheet.exists_help"></span></p>
+        <div class="actions end">
+          <button type="button" class="btn" id="keep-file" data-i18n="common.cancel"></button>
+          <button type="button" class="btn primary" id="replace-file" data-i18n="sheet.replace"></button>
+        </div>
+      </div>
+      <div class="callout ok" id="sheet-done" role="status" hidden></div>
+    </div>
+  </div>
+</main>
+
+<main data-screen="settings" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="settings.title"></h1>
+    <p data-i18n="settings.subtitle"></p>
+  </div>
+    <button type="button" class="btn help-button" data-help="settings" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content settings">
+    <section>
+      <h2 class="label" data-i18n="settings.root"></h2>
+      <div class="list"><div class="row">
+        <span class="tile"><svg class="i"><use href="#cloud"/></svg></span>
+        <div class="grow"><b class="mono" id="root-path"></b><small id="root-files"></small></div>
+        <span class="pill ok"><i class="still"></i><span id="root-read"></span></span>
+        <button type="button" class="btn small" id="change-root" data-i18n="settings.change"></button>
+      </div></div>
+    </section>
+    <section>
+      <h2 class="label" data-i18n="settings.appearance"></h2>
+      <div class="list">
+        <div class="row bar"><b class="grow" data-i18n="nav.language"></b>
+          <div class="segmented" role="group" data-i18n-label="nav.language">
+            <button type="button" data-language="fr" lang="fr">Français</button>
+            <button type="button" data-language="en" lang="en">English</button>
+          </div></div>
+        <div class="row bar"><b class="grow" data-i18n="settings.theme"></b>
+          <div class="segmented" role="group" data-i18n-label="settings.theme">
+            <button type="button" data-theme-choice="auto" data-i18n="settings.theme_auto"></button>
+            <button type="button" data-theme-choice="light" data-i18n="settings.theme_light"></button>
+            <button type="button" data-theme-choice="dark" data-i18n="settings.theme_dark"></button>
+          </div></div>
+      </div>
+    </section>
+    <section>
+      <h2 class="label" data-i18n="settings.tags"></h2>
+      <div class="list padded">
+        <div class="chips" id="tag-list"></div>
+        <small data-i18n="settings.tags_help"></small>
+      </div>
+    </section>
+    <section>
+      <h2 class="label" data-i18n="settings.template"></h2>
+      <div class="list padded">
+        <div class="bar">
+          <span class="tile"><svg class="i"><use href="#sheet"/></svg></span>
+          <div class="grow"><b id="template-name"></b><small data-i18n="settings.template_help"></small></div>
+          <button type="button" class="btn small" id="open-template"></button>
+        </div>
+        <div class="mono marks">{{client}} {{dossier}} {{periode_debut}} {{periode_fin}} {{jour}} {{tag}} {{duree}} {{total_jour}} {{total_reel}} {{total_facture}}</div>
+        <div class="stack" id="template-warnings"></div>
+      </div>
+    </section>
+    <section>
+      <h2 class="label" data-i18n="settings.updates"></h2>
+      <div class="list">
+        <div class="row">
+          <div class="grow"><b id="check-label" data-i18n="settings.check_updates"></b><small id="check-help" data-i18n="settings.check_help"></small></div>
+          <button type="button" class="switch" id="check-updates" role="switch" aria-labelledby="check-label" aria-describedby="check-help"></button>
+        </div>
+        <div class="row">
+          <div class="grow"><b id="update-status"></b><small id="last-check"></small></div>
+          <button type="button" class="btn small" id="check-now" data-i18n="settings.check_now"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main data-screen="help" hidden>
+  <header class="help-head"><div class="grow">
+    <h1><span data-i18n="help.title"></span><i class="dot"></i></h1>
+    <p data-i18n="help.subtitle"></p>
+  </div>
+    <div class="search">
+      <svg class="i" aria-hidden="true"><use href="#search"/></svg>
+      <input id="help-search" type="search" autocomplete="off" spellcheck="false" data-i18n-label="help.search">
+      <button type="button" class="tool" id="help-clear" data-i18n-label="help.clear" hidden><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+  </header>
+  <p class="label" id="help-count" role="status"></p>
+  <div id="help-view"></div>
+</main>
+
+<main data-screen="about" hidden>
+  <div class="hero">
+    <span class="app-icon large" aria-hidden="true">T</span>
+    <div>
+      <p class="label">U-CIE Labs</p>
+      <h1>OpenTKeeper<i class="dot"></i></h1>
+      <div class="chips">
+        <span class="pill"><b id="version"></b></span>
+        <span class="pill" data-i18n="about.licence"></span>
+        <span class="pill"><svg class="i"><use href="#lock"/></svg><span data-i18n="about.data"></span></span>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <p class="tagline" data-i18n="about.tagline"></p>
+    <p class="muted" id="about-intro"></p>
+    <div class="values" id="about-values"></div>
+    <footer>
+      <p>© 2026 Philippe Buschini · <a href="https://www.buschini.com" target="_blank">www.buschini.com</a></p>
+      <p data-i18n="about.credits"></p>
+      <p data-i18n="about.warranty"></p>
+    </footer>
+  </div>
+</main>
+
+<aside id="help-panel" aria-labelledby="help-panel-title" hidden>
+  <div class="bar">
+    <h2 class="grow" id="help-panel-title" tabindex="-1"></h2>
+    <button type="button" class="tool" id="close-help" data-i18n-label="help.close"><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+  </div>
+  <div id="help-panel-body"></div>
+  <button type="button" class="more" id="all-help"><span data-i18n="help.all"></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+</aside>
+
+<dialog id="left-dialog" class="wide" aria-labelledby="left-title">
+  <form novalidate id="left-form">
+    <div>
+      <h2 id="left-title"><span data-i18n="left_open.question"></span><i class="dot"></i></h2>
+      <p class="muted" data-i18n="left_open.explanation"></p>
+    </div>
+    <div class="task"><span class="tile"><svg class="i"><use href="#chrono"/></svg></span>
+      <div class="grow"><div id="left-slice"></div><small class="muted" id="left-since"></small></div></div>
+    <fieldset>
+      <legend class="label" data-i18n="left_open.what"></legend>
+      <label class="choice"><input type="radio" name="left" value="adopt">
+        <span><b data-i18n="left_open.adopt"></b><small data-i18n="left_open.adopt_help"></small></span></label>
+      <label class="choice"><input type="radio" name="left" value="now">
+        <span><b data-i18n="left_open.now"></b><small id="left-now-help"></small></span></label>
+      <label class="choice"><input type="radio" name="left" value="at">
+        <span><b data-i18n="left_open.at"></b><small data-i18n="left_open.at_help"></small></span></label>
+      <div class="fields" id="left-fields">
+        <label><span data-i18n="left_open.end_date"></span><input id="left-date" type="date"></label>
+        <label><span data-i18n="left_open.end_time"></span><input id="left-time" type="time"></label>
+      </div>
+    </fieldset>
+    <p class="callout warn" id="left-preview" role="status" hidden></p>
+    <div class="actions end">
+      <button type="button" class="btn" id="left-later" data-i18n="left_open.later"></button>
+      <button type="submit" class="btn primary" id="left-submit"></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<svg hidden>
+  <symbol id="chrono" viewBox="0 0 24 24"><path d="M12 7v5l3 2M10 2h4M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="journal" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="about" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4 12a4 4 0 0 0 1 7.9z"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="warning" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="pin-icon" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 4 3H6l4-3z"/></symbol>
+  <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="shrink-icon" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4M12 17.5h.01"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+</svg>
+</body>
+</html>
