@@ -217,8 +217,17 @@ Interface bilingue **français et anglais** dès la V1, choix dans les Réglages
 6. **Réglages** : dossier racine, langue, thème, liste des tags, ouverture du modèle Excel, vérification des mises à jour.
 7. **Mode mini** : petite fenêtre (360 px de large environ) que l'on garde ouverte en permanence, avec option « toujours au premier plan ». Contenu : dossier, action, Start/Pause et Stop, temps depuis Start, total du jour, total du mois, tâche en parallèle et bouton pour en lancer une. Un bouton ouvre la fenêtre complète. L'appli mémorise le dernier mode utilisé.
 8. **À propos** : gabarit commun des applis U-CIE Labs (icône, « U-CIE LABS », nom avec point rouge, pastilles version, « Licence MIT », « Vos données restent dans votre dossier OpenTKeeper », © 2026 Philippe Buschini · www.buschini.com, crédits et licences, « fourni « tel quel », sans garantie »).
+9. **Activité** (entre Journal et Time sheets dans le menu) : la charge de travail d'une année, voir 7.5.
 
 Accessibilité : vrais `<button>`, `<label>` et `<input>`, `aria-label` sur les boutons à icône seule, focus visible, `prefers-reduced-motion` respecté (le point rouge du chrono ne clignote plus).
+
+### 7.5 Activité
+
+- Une carte de l'année : une case par jour, une colonne par semaine, du lundi au dimanche. Total de l'année, jours travaillés, moyenne par jour travaillé, nombre de journées de 8 h et plus.
+- Teintes à seuils fixes, les mêmes pour tous les clients et toutes les années : moins de 2 h, 2 à 4 h, 4 à 6 h, 6 à 8 h, 8 h et plus (point rouge). Par semaine : 5, 10, 20 et 30 h.
+- Sous la carte, une ligne par client ou par dossier, avec une case par semaine. Un clic sur un client montre sa carte et ses dossiers, un clic sur un dossier montre sa carte et ses actions. Les dossiers clôturés sont compris.
+- Un clic sur un jour montre ses actions et leur durée, avec un bouton vers le Journal.
+- Mêmes règles que les compteurs du Chrono (section 4) : les chevauchements comptent en entier, une tranche ouverte compte jusqu'à maintenant, les lignes illisibles sont ignorées.
 
 ## 8. Paquet et mises à jour
 

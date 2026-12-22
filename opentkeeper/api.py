@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import __version__
 from .core import editing, totals, updates
+from .core.activity import DAY_STEPS, WEEK_STEPS, activity, level
 from .core.billing import Billing, forgotten, month
 from .core.files import conflicted_copies
 from .core.journal import Journal, Line, manual_period
@@ -281,6 +282,38 @@ class Api:
                 }
                 for b in snapshot.bad_lines
             ],
+        }
+
+    @_query
+    def activity(self, year=None, client=None, dossier=None, by_client=True, day=None):
+        """One year of work. Shades are numbers, from 0 (nothing) to 5."""
+        now = self._now()
+        year = year or now.year
+        found = activity(
+            self._journal.read().slices, now, year, client, dossier, by_client,
+            day and editing.parse_day(day),
+        )
+        closed = {
+            (normalize(d["client"]), normalize(d["nom"]))
+            for d in self._dossiers.all() if d["etat"] != ACTIVE
+        }
+        return {
+            "year": year, "years": found.years,
+            "total": found.total, "average": found.average, "long_days": found.long_days,
+            "days": {
+                d.isoformat(): [minutes, level(minutes, DAY_STEPS)]
+                for d, minutes in found.days.items()
+            },
+            "parts": [
+                {
+                    "key": key, "minutes": sum(weeks), "closed": key in closed,
+                    "dossiers": None if dossier else found.dossiers[key[0]],
+                    "weeks": [[minutes, level(minutes, WEEK_STEPS)] for minutes in weeks],
+                }
+                for key, weeks in found.parts.items()
+            ],
+            "detail": [[*key, minutes] for key, minutes in found.detail.items()],
+            "day_steps": DAY_STEPS, "week_steps": WEEK_STEPS,
         }
 
     @_query

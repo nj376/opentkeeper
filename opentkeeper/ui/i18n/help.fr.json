@@ -170,6 +170,33 @@
     ]
   },
   {
+    "id": "activity",
+    "title": "Activité",
+    "go": "Ouvrir l'Activité",
+    "entries": [
+      {
+        "question": "Comment lire la carte de l'année ?",
+        "answer": "Une case par jour, une colonne par semaine, du lundi au dimanche. Plus la case est foncée, plus la journée est chargée. Un point rouge signale une journée de 8 h et plus. En thème graphite, c'est l'inverse : la case s'éclaircit avec la charge.",
+        "figure": {
+          "steps": [
+            ["Survolez", "Le total du jour s'affiche."],
+            ["Cliquez", "Les actions du jour apparaissent."],
+            ["Journal", "Un bouton ouvre ses tranches."]
+          ],
+          "caption": "Du jour à la tranche, en trois gestes."
+        }
+      },
+      {
+        "question": "Comment voir un seul client ou un seul dossier ?",
+        "answer": "Cliquez sur une ligne sous la carte. Un client montre ses dossiers, un dossier montre ses actions. Pour revenir, cliquez sur **Tous les clients** en haut de la carte."
+      },
+      {
+        "question": "Pourquoi une journée dépasse-t-elle mes heures de présence ?",
+        "answer": "Deux tâches en parallèle comptent chacune en entier, comme partout dans l'appli. Un chrono en marche compte aussi, jusqu'à maintenant."
+      }
+    ]
+  },
+  {
     "id": "sheets",
     "title": "Time sheets",
     "go": "Ouvrir les Time sheets",

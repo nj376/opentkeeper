@@ -180,6 +180,27 @@ def test_journal_screen(launch, tmp_path):
     assert api.journal(None, "2026-12")["result"]["rows"] == []
 
 
+def test_activity_screen(launch, tmp_path):
+    api = launch()
+    empty = json.loads(json.dumps(api.activity()["result"]))
+    assert (empty["year"], empty["years"], empty["total"], empty["parts"]) == (2026, [2026], 0, [])
+    api.create_dossier("A", "B")
+    (tmp_path / "root" / "journal-2026.csv").write_text(
+        "client;dossier;action;date;debut;fin\n"
+        "A;B;DEV;2026-12-01;09:00;17:00\nA;C;DEV;2026-12-02;09:00;10:00\n"
+    )
+    api.close_dossier("A", "B")  # refused as long as DEV has no tag
+    api.assign_tag("DEV", "DEV")
+    assert "state" in api.close_dossier("A", "B")
+    view = json.loads(json.dumps(api.activity(2026, "A", None, True, "2026-12-01")["result"]))
+    assert view["days"] == {"2026-12-01": [480, 5], "2026-12-02": [60, 1]}
+    assert [(p["key"], p["closed"], p["dossiers"]) for p in view["parts"]] == [
+        (["A", "B"], True, 2), (["A", "C"], False, 2),
+    ]
+    assert view["parts"][0]["weeks"][48] == [480, 2]
+    assert view["detail"] == [["A", "B", "DEV", 480]]
+
+
 def test_sheet_screen(launch, clock, tmp_path):
     api = launch()
     assert api.sheet(None, "current")["result"]["dossier"] is None

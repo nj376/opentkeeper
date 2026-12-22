@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const REFRESH = 10000;
 const SCREENS = [
   ["timer", "chrono"], ["dossiers", "folder"], ["journal", "journal"],
-  ["sheets", "sheet"], ["settings", "settings"], ["help", "help"],
+  ["activity", "activity-icon"], ["sheets", "sheet"], ["settings", "settings"], ["help", "help"],
   ["about", "about"],
 ];
 let state = null;
@@ -33,7 +33,7 @@ async function loadLanguage(code) {
 }
 
 const two = (n) => String(n).padStart(2, "0");
-const long = (minutes) => `${Math.floor(minutes / 60)}\u00a0h\u00a0${two(minutes % 60)}`;
+const long = (minutes) => `${number(Math.floor(minutes / 60))}\u00a0h\u00a0${two(minutes % 60)}`;
 const short = (minutes) => `${Math.floor(minutes / 60)}:${two(minutes % 60)}`;
 const clock = (s) => `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
 const date = (iso, options) =>
@@ -145,6 +145,7 @@ function render() {
   if (!ready) return renderWelcome();
   renderTimer();
   if (visible === "journal") loadJournal();
+  if (visible === "activity") loadActivity();
   if (visible === "dossiers") loadProjects();
   if (visible === "sheets") loadSheet();
   if (visible === "settings") loadSettings();
@@ -463,6 +464,153 @@ async function finishEdit(method, ...args) {
   }
   closePanel();
   toast(t(method === "delete_slice" ? "slice.deleted" : "slice.saved"));
+}
+
+/* --- Activity --- */
+
+let activity = null;
+// What the screen shows; every load asks for exactly this.
+const scope = { year: null, client: null, dossier: null, byClient: true, day: null };
+const dayLabel = (iso) => capital(date(iso, { weekday: "long", day: "numeric", month: "long" }));
+
+let activityTurn = 0;
+async function loadActivity() {
+  const turn = ++activityTurn;
+  const { result, error } = await query("activity", scope.year, scope.client, scope.dossier, scope.byClient, scope.day);
+  if (turn !== activityTurn) return;
+  if (error) return toast(errorText(error));
+  activity = result;
+  drawActivity();
+}
+
+// Back to the start of the card, for the keyboard as for the eyes.
+async function openScope(change) {
+  Object.assign(scope, { day: null }, change);
+  await loadActivity();
+  document.querySelector("[data-screen=activity]").scrollTop = 0;
+  $("activity-scope").querySelector("b").focus({ preventScroll: true });
+}
+
+async function pickDay(iso) {
+  scope.day = scope.day === iso ? null : iso;
+  await loadActivity();
+}
+
+// A running timer redraws these blocks every minute: the focus stays on the same button.
+function redraw(id, data, build) {
+  const buttons = () => [...$(id).querySelectorAll("button")];
+  const at = buttons().indexOf(document.activeElement);
+  draw(id, data, build);
+  if (at >= 0) buttons()[at]?.focus({ preventScroll: true });
+}
+
+const shade = (level, text) => h("span", {}, h("i", { class: `shade l${level}` }), text);
+
+function drawActivity() {
+  const { year, years, days, parts, detail } = activity;
+  const { client, dossier } = scope;
+  const january = Date.UTC(year, 0, 1);
+  const count = (Date.UTC(year + 1, 0, 1) - january) / 864e5;
+  const lead = (new Date(january).getUTCDay() + 6) % 7; // weeks start on Monday
+  const weeks = Math.ceil((lead + count) / 7);
+  const iso = (n) => new Date(january + n * 864e5).toISOString().slice(0, 10);
+  const column = (n) => Math.floor((n + lead) / 7) + 1;
+  $("activity").style.setProperty("--weeks", weeks);
+
+  $("activity-year").textContent = year;
+  $("year-before").disabled = !years.some((y) => y < year);
+  $("year-after").disabled = !years.some((y) => y > year);
+
+  redraw("activity-scope", [client, dossier], () => {
+    const path = [[t("activity.all"), { client: null, dossier: null }], client && [client, { dossier: null }], dossier && [dossier]].filter(Boolean);
+    return path.flatMap(([name, change], i) => i === path.length - 1 ? [h("b", { tabindex: "-1" }, name)]
+      : [h("button", { type: "button", onclick: () => openScope(change) }, name), icon("right")]);
+  });
+  const worked = Object.keys(days).length;
+  const hours = activity.day_steps.at(-1);
+  const one = (n) => new Intl.PluralRules(language).select(n) === "one"; // zero is singular in French only
+  draw("activity-figures", [activity.total, worked, activity.average, activity.long_days], () => [
+    h("strong", {}, long(activity.total)),
+    ...[[number(worked), t(one(worked) ? "activity.day" : "activity.days")], [long(activity.average), t("activity.average")],
+      [number(activity.long_days), t(one(activity.long_days) ? "activity.long_day" : "activity.long_days", { hours })]]
+      .map(([value, label], i) => h("div", {}, h("b", {}, value, i === 2 && activity.long_days ? h("i", { class: "dot" }) : null), h("small", {}, label)))]);
+
+  draw("activity-months", year, () => Array.from({ length: 12 }, (_, m) => {
+    const first = (Date.UTC(year, m, 1) - january) / 864e5;
+    const label = h("span", {}, capital(date(iso(first), { month: "short" })));
+    label.style.gridColumn = `${column(m ? first + 6 : 0)} / span 4`;
+    return label;
+  }));
+  draw("activity-weekdays", null, () => [5, 7, 9].map((d) => h("span", {}, capital(date(`2026-01-0${d}`, { weekday: "short" }))))); // Monday, Wednesday, Friday
+  const stop = scope.day ?? (state.today.startsWith(year) ? state.today : iso(count - 1));
+  redraw("activity-days", [year, days, scope.day, state.today], () => Array.from({ length: count }, (_, n) => {
+    const day = iso(n);
+    const [minutes, level] = days[day] ?? [0, 0];
+    const cell = h("button", { type: "button", "data-day": day, class: `shade l${level}${day === state.today ? " today" : ""}`,
+      disabled: day > state.today && !minutes, tabindex: day === stop ? 0 : -1, "aria-pressed": String(day === scope.day),
+      "aria-label": `${dayLabel(day)}, ${minutes ? long(minutes) : t("activity.nothing")}` });
+    cell.style.gridArea = `${(n + lead) % 7 + 1} / ${column(n)}`;
+    return cell;
+  }));
+  readDay(null);
+  const steps = activity.day_steps;
+  draw("activity-scale", steps, () => [shade(0, t("activity.nothing")), shade(1, t("activity.under", { hours: steps[0] })),
+    ...steps.slice(1).map((to, i) => shade(i + 2, t("activity.between", { from: steps[i], to }))),
+    shade(steps.length + 1, t("activity.over", { hours: steps.at(-1) }))]);
+
+  redraw("activity-detail", [scope.day, detail], () => !scope.day ? [] : [h("div", { class: "day-detail" },
+    h("div", { class: "bar" }, h("h2", { class: "grow" }, t("activity.day_total", { day: dayLabel(scope.day), time: long(days[scope.day]?.[0] ?? 0) })),
+      h("button", { type: "button", class: "btn small", onclick: () => openJournal(scope.day) }, t("activity.journal")),
+      h("button", { type: "button", class: "tool", "aria-label": t("activity.close"), onclick: async () => {
+        const day = scope.day;
+        await pickDay(day);
+        document.querySelector(`[data-day="${day}"]`)?.focus();
+      } }, icon("cross"))),
+    ...detail.map(([c, d, action, minutes]) => h("div", { class: "line" },
+      h("span", { class: "grow" }, h("b", {}, action), h("span", { class: "muted" }, ` · ${c} · ${d}`)), h("b", {}, long(minutes)))))]);
+
+  $("activity-split").hidden = Boolean(client);
+  for (const button of document.querySelectorAll("[data-split]")) {
+    button.setAttribute("aria-pressed", (button.dataset.split === "client") === scope.byClient);
+  }
+  $("activity-list-title").textContent = !client ? "" : t(dossier ? "activity.actions" : "activity.dossiers");
+  const [low, high] = [activity.week_steps[0], activity.week_steps.at(-1)];
+  draw("activity-week-scale", activity.week_steps, () => [h("span", {}, t("activity.week_under", { hours: low })),
+    ...[1, 2, 3, 4, 5].map((l) => h("i", { class: `shade l${l}` })), h("span", {}, t("activity.over", { hours: high }))]);
+  redraw("activity-parts", [year, client, dossier, scope.byClient, parts], () => !parts.length
+    ? [h("p", { class: "row muted" }, t("activity.empty"))]
+    : parts.map(({ key, minutes, closed, dossiers, weeks: loads }) => {
+      const whole = key.length === 1 && !dossier; // a client
+      const note = whole ? t(dossiers > 1 ? "activity.many_dossiers" : "activity.one_dossier", { count: dossiers })
+        : [!client && key[0], closed && t("activity.closed")].filter(Boolean).join(" · ");
+      const share = new Intl.NumberFormat(language, { style: "percent" }).format(minutes / activity.total);
+      const strip = h("span", { class: "weeks", "aria-hidden": "true" }, ...loads.map(([load, level], w) =>
+        h("i", { class: `shade l${level}`, title: t("activity.week", { day: date(iso(Math.max(0, w * 7 - lead)), { day: "numeric", month: "long" }), time: long(load) }) })));
+      const content = [h("span", { class: "part-line" }, h("b", {}, key.at(-1)), h("span", { class: "muted" }, note), h("span", { class: "spacer" }),
+        h("span", { class: "muted" }, share), h("b", { class: "time" }, long(minutes)), dossier ? null : icon("right")), strip];
+      return dossier ? h("div", { class: "part" }, ...content)
+        : h("button", { type: "button", class: "part", onclick: () => openScope({ client: key[0], dossier: key[1] ?? null }) }, ...content);
+    }));
+}
+
+// The total of the day under the pointer or the focus.
+function readDay(cell) {
+  const [day, total] = cell ? [dayLabel(cell.dataset.day), long(activity.days[cell.dataset.day]?.[0] ?? 0)] : [];
+  $("activity-read").replaceChildren(...(cell ? [h("b", {}, day), ` ${total}`] : [h("span", { class: "muted" }, t("activity.hint"))]));
+}
+
+async function openJournal(day) {
+  const choose = (id, value) => { // the list may not be loaded yet
+    if (![...$(id).options].some((o) => o.value === value)) $(id).append(h("option", { value }));
+    $(id).value = value;
+  };
+  choose("filter-dossier", scope.dossier ? JSON.stringify([scope.client, scope.dossier]) : "null");
+  choose("filter-period", day.slice(0, 7));
+  show("journal");
+  await loadJournal();
+  const row = $("journal-rows").rows[view.rows.findIndex((r) => r.date === day)];
+  row?.scrollIntoView({ block: "center" });
+  row?.querySelector("button").focus({ preventScroll: true });
 }
 
 /* --- Projects --- */
@@ -970,6 +1118,35 @@ function bind() {
   $("delete-slice").addEventListener("click", () => { confirmDelete(true); $("keep-slice").focus(); });
   $("keep-slice").addEventListener("click", () => confirmDelete(false));
   $("confirm-delete").addEventListener("click", () => finishEdit("delete_slice", edited.line));
+
+  const changeYear = (step) => {
+    const others = activity.years.filter((y) => (y - activity.year) * step > 0);
+    if (others.length) scope.year = step > 0 ? Math.min(...others) : Math.max(...others);
+    scope.day = null;
+    loadActivity();
+  };
+  $("year-before").addEventListener("click", () => changeYear(-1));
+  $("year-after").addEventListener("click", () => changeYear(1));
+  for (const button of document.querySelectorAll("[data-split]")) {
+    button.addEventListener("click", () => { scope.byClient = button.dataset.split === "client"; loadActivity(); });
+  }
+  const grid = $("activity-days");
+  grid.addEventListener("click", ({ target }) => { if (target.dataset.day) pickDay(target.dataset.day); });
+  grid.addEventListener("mouseover", ({ target }) => { if (target.dataset.day) readDay(target); });
+  grid.addEventListener("mouseleave", () => readDay(null));
+  grid.addEventListener("focusout", () => readDay(null));
+  grid.addEventListener("focusin", ({ target }) => { // one stop for the Tab key: the last day read
+    grid.querySelector('[tabindex="0"]').tabIndex = -1;
+    target.tabIndex = 0;
+    readDay(target);
+  });
+  grid.addEventListener("keydown", (event) => {
+    const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const next = grid.children[[...grid.children].indexOf(event.target) + move];
+    if (next && !next.disabled) next.focus();
+  });
 
   $("dossier-form").addEventListener("submit", (event) => {
     event.preventDefault();

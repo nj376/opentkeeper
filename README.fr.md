@@ -67,6 +67,16 @@ Il a été écrit pour **macOS** et testé sur un Mac Apple Silicon (macOS 26). 
 - **Lignes illisibles →** signalées avec leur numéro de ligne, jamais modifiées ni supprimées dans votre dos.
 - **Après minuit →** une tranche qui passe minuit est coupée en deux lignes, une par jour.
 
+## Voyez votre charge de travail.
+
+*Toute l'année sur une seule carte, une case par jour.*
+
+<img src="docs/assets/fr/activity.png" alt="L'écran Activité" width="100%">
+
+- **En un coup d'œil →** plus la case est foncée, plus la journée est chargée. Un point rouge signale 8 h et plus.
+- **Par client et par dossier →** cliquez sur une ligne pour voir sa carte, puis ses dossiers et ses actions.
+- **Jusqu'à la tranche →** cliquez sur un jour pour son détail, puis ouvrez-le dans le Journal.
+
 ## Clôturez un dossier proprement.
 
 *De la création à la dernière time sheet.*

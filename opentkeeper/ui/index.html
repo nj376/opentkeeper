@@ -215,6 +215,44 @@
   </div>
 </main>
 
+<main data-screen="activity" hidden>
+  <header><div class="grow">
+    <h1 data-i18n="activity.title"></h1>
+    <p data-i18n="activity.subtitle"></p>
+  </div>
+    <div class="stepper" role="group" data-i18n-label="activity.year">
+      <button type="button" class="tool" id="year-before" data-i18n-label="activity.before"><svg class="i"><use href="#left"/></svg></button>
+      <b id="activity-year" aria-live="polite"></b>
+      <button type="button" class="tool" id="year-after" data-i18n-label="activity.after"><svg class="i"><use href="#right"/></svg></button>
+    </div>
+  <button type="button" class="btn help-button" data-help="activity" aria-controls="help-panel" data-i18n-label="help.open"><svg class="i" aria-hidden="true"><use href="#help"/></svg><span data-i18n="nav.help"></span></button>
+  </header>
+  <div class="content" id="activity">
+    <section class="card">
+      <nav class="crumbs" id="activity-scope" data-i18n-label="activity.scope"></nav>
+      <div class="year-figures" id="activity-figures"></div>
+      <div class="year-map">
+        <div class="months" id="activity-months" aria-hidden="true"></div>
+        <div class="weekdays" id="activity-weekdays" aria-hidden="true"></div>
+        <div class="days" id="activity-days" role="group" data-i18n-label="activity.keys"></div>
+      </div>
+      <div class="bar year-foot"><span class="grow" id="activity-read"></span><span class="scale" id="activity-scale"></span></div>
+      <div id="activity-detail" aria-live="polite"></div>
+    </section>
+    <section class="stack">
+      <div class="bar">
+        <div class="segmented" id="activity-split" role="group" data-i18n-label="activity.split">
+          <button type="button" data-split="client" data-i18n="activity.clients"></button>
+          <button type="button" data-split="dossier" data-i18n="activity.dossiers"></button>
+        </div>
+        <h2 class="label" id="activity-list-title"></h2>
+        <span class="spacer"></span><span class="scale" id="activity-week-scale"></span>
+      </div>
+      <div class="list" id="activity-parts"></div>
+    </section>
+  </div>
+</main>
+
 <main data-screen="sheets" hidden>
   <header><div class="grow">
     <h1 data-i18n="sheet.title"></h1>
@@ -424,6 +462,9 @@
   <symbol id="chrono" viewBox="0 0 24 24"><path d="M12 7v5l3 2M10 2h4M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></symbol>
   <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="journal" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="activity-icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="sheet" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8"/></symbol>
   <symbol id="settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
   <symbol id="about" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></symbol>

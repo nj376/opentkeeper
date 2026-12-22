@@ -170,6 +170,33 @@
     ]
   },
   {
+    "id": "activity",
+    "title": "Activity",
+    "go": "Open the Activity",
+    "entries": [
+      {
+        "question": "How do I read the year map?",
+        "answer": "One square per day, one column per week, from Monday to Sunday. The darker the square, the heavier the day. A red dot marks a day of 8 h or more. In the graphite theme it is the opposite: the square gets lighter with the load.",
+        "figure": {
+          "steps": [
+            ["Point", "The total of the day shows."],
+            ["Click", "The actions of the day appear."],
+            ["Journal", "A button opens its slices."]
+          ],
+          "caption": "From the day to the slice, in three steps."
+        }
+      },
+      {
+        "question": "How do I see a single client or project?",
+        "answer": "Click a line below the map. A client shows its projects, a project shows its actions. To go back, click **All clients** at the top of the map."
+      },
+      {
+        "question": "Why does a day exceed the hours I was there?",
+        "answer": "Two parallel tasks each count in full, as everywhere in the app. A running timer counts too, until now."
+      }
+    ]
+  },
+  {
     "id": "sheets",
     "title": "Time sheets",
     "go": "Open Time sheets",

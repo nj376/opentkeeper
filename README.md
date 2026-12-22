@@ -67,6 +67,16 @@ It was written for **macOS** and tested on an Apple Silicon Mac (macOS 26). Inte
 - **Unreadable lines →** reported with their line number, never modified nor deleted behind your back.
 - **Past midnight →** a slice that crosses midnight is cut into two lines, one per day.
 
+## See your workload.
+
+*The whole year on a single map, one square per day.*
+
+<img src="docs/assets/activity.png" alt="The Activity screen" width="100%">
+
+- **At a glance →** the darker the square, the heavier the day. A red dot marks 8 h or more.
+- **By client and by project →** click a line to see its map, then its projects and its actions.
+- **Down to the slice →** click a day for its details, then open it in the Journal.
+
 ## Close a project cleanly.
 
 *From creation to the last time sheet.*
