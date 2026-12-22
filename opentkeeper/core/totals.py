@@ -51,6 +51,15 @@ def overlapping(slices, start, end, ignore=None):
     return found
 
 
+def is_day_length(hours):
+    """Hours in a working day, as set by the user."""
+    return isinstance(hours, (int, float)) and 1 <= hours <= 24
+
+
+def in_days(minutes, day_hours):
+    return round(minutes / 60 / day_hours, 2)
+
+
 def billed_hours(minutes):
     """Every started hour is due."""
     return -(-minutes // 60)

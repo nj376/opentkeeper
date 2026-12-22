@@ -272,6 +272,19 @@ def test_settings_screen(launch, tmp_path, monkeypatch):
     assert api.set_theme("other")["state"]["theme"] == "auto"
 
 
+def test_total_in_days(launch, tmp_path):
+    api = launch()
+    api.create_dossier("A", "B")
+    api.save_slice(None, "A", "B", "DEV", "2026-12-18", "08:00", "18:00")
+    assert api.refresh()["state"]["dossier_days"] == 1.25  # 8 hours by default
+    assert api.set_day_hours(7.5)["state"]["dossier_days"] == 1.33
+    for wrong in (0, -1, 25, None, "8"):
+        assert api.set_day_hours(wrong)["error"]["code"] == "day_hours_invalid"
+    assert launch().settings()["result"]["day_hours"] == 7.5
+    Config(tmp_path / "config").set(day_hours=0)
+    assert launch().refresh()["state"]["dossier_days"] == 1.25
+
+
 def wait_for_checks():
     for thread in threading.enumerate():
         if thread is not threading.current_thread():

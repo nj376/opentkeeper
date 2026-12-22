@@ -261,15 +261,15 @@ function renderTimer() {
   options("parallel-dossier");
 
   const { minutes } = state;
-  draw("stats", [minutes, state.since, state.today, selected], () => [
+  draw("stats", [minutes, state.dossier_days, state.since, state.today, selected], () => [
     [t("stats.today"), minutes.today,
       minutes.running ? t("stats.running", { time: long(minutes.running) }) : t("stats.all_dossiers")],
     [date(state.today, { month: "long" }), minutes.month, t("stats.all_dossiers")],
     [t("stats.dossier"), minutes.dossier, !selected ? "" : state.since
       ? t("stats.since", { dossier: selected[1], date: date(state.since, { month: "short", year: "numeric" }) })
-      : selected[1]],
-  ].map(([label, value, note]) => h("div", { class: "stat" },
-    h("div", { class: "label" }, label), h("b", {}, long(value)), h("small", {}, note))));
+      : selected[1], `(${t("stats.days", { days: number(state.dossier_days) })})`],
+  ].map(([label, value, note, days]) => h("div", { class: "stat" },
+    h("div", { class: "label" }, label), h("b", {}, long(value), " ", days ? h("span", {}, days) : ""), h("small", {}, note))));
 
   $("today").textContent = t("list.today", { date: date(state.today, { weekday: "long", day: "numeric", month: "long" }) });
   draw("slices", state.slices, () => !state.slices.length
@@ -985,6 +985,7 @@ async function loadSettings() {
     || t("settings.no_file");
   draw("tag-list", result.tags, () => !result.tags.length ? [h("span", { class: "muted" }, t("settings.no_tag"))]
     : result.tags.map(([tag, count]) => h("span", { class: "chip" }, tag, h("span", { class: "muted" }, number(count)))));
+  if (document.activeElement !== $("day-hours")) $("day-hours").value = result.day_hours;
   $("template-name").textContent = result.template;
   $("open-template").textContent = t(hasTemplate ? "settings.open_template" : "settings.create_template");
   $("check-updates").setAttribute("aria-checked", result.check_updates);
@@ -1043,6 +1044,8 @@ function bind() {
   });
   $("check-updates").addEventListener("click", () =>
     act("set_check_updates", $("check-updates").getAttribute("aria-checked") !== "true"));
+  $("day-hours").addEventListener("change", () => act("set_day_hours", $("day-hours").valueAsNumber));
+  $("day-hours").addEventListener("blur", loadSettings); // back to the saved value after a refusal
   $("check-now").addEventListener("click", async () => {
     $("check-now").disabled = true;
     await act("check_updates_now");

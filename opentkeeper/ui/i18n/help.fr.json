@@ -237,7 +237,7 @@
     "entries": [
       {
         "question": "Comment utiliser l'appli sur deux Mac ?",
-        "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème et les pauses restent propres à chaque Mac."
+        "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème, la durée d'une journée et les pauses restent propres à chaque Mac."
       },
       {
         "question": "Que faire d'une copie en conflit ?",

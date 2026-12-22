@@ -226,7 +226,7 @@ python3 -m venv .venv
 ## Files and uninstalling
 
 - Your data: the folder you chose, for example `~/Dropbox/OpenTKeeper`.
-- Settings of this Mac (language, theme, folder): `~/Library/Application Support/OpenTKeeper/config.json`.
+- Settings of this Mac (language, theme, length of a day, folder): `~/Library/Application Support/OpenTKeeper/config.json`.
 
 ```bash
 pipx uninstall opentkeeper   # your data and settings stay in place

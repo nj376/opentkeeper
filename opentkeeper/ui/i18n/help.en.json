@@ -237,7 +237,7 @@
     "entries": [
       {
         "question": "How do I use the app on two Macs?",
-        "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme and the pauses belong to each Mac."
+        "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme, the length of a day and the pauses belong to each Mac."
       },
       {
         "question": "What should I do with a conflicted copy?",

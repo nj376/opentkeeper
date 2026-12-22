@@ -209,12 +209,12 @@ Interface bilingue **français et anglais** dès la V1, choix dans les Réglages
 
 ### 7.4 Écrans (voir `docs/maquettes/`)
 
-1. **Chrono** : choix du dossier (actifs uniquement), champ action avec suggestions des libellés déjà utilisés sur ce dossier, chrono en grand, Start / Pause / Stop, tâches en parallèle, compteurs aujourd'hui / mois / cumul du dossier, liste des tranches du jour.
+1. **Chrono** : choix du dossier (actifs uniquement), champ action avec suggestions des libellés déjà utilisés sur ce dossier, chrono en grand, Start / Pause / Stop, tâches en parallèle, compteurs aujourd'hui / mois / cumul du dossier (en heures, avec l'équivalent en jours entre parenthèses), liste des tranches du jour.
 2. **Chrono resté ouvert** : voir 4.1.
 3. **Dossiers** : actifs groupés par client avec leur cumul, onglet « Clôturés », création, clôture avec confirmation détaillée.
 4. **Journal** : tranches filtrables par dossier et par période, lignes illisibles signalées, panneau de correction et d'ajout.
 5. **Time sheets** : dossier, période, rangement des actions sous des tags, aperçu des totaux, chemin du fichier produit, bouton Générer.
-6. **Réglages** : dossier racine, langue, thème, liste des tags, ouverture du modèle Excel, vérification des mises à jour.
+6. **Réglages** : dossier racine, langue, thème, durée d'une journée en heures (8 par défaut, propre à chaque Mac), liste des tags, ouverture du modèle Excel, vérification des mises à jour.
 7. **Mode mini** : petite fenêtre (360 px de large environ) que l'on garde ouverte en permanence, avec option « toujours au premier plan ». Contenu : dossier, action, Start/Pause et Stop, temps depuis Start, total du jour, total du mois, tâche en parallèle et bouton pour en lancer une. Un bouton ouvre la fenêtre complète. L'appli mémorise le dernier mode utilisé.
 8. **À propos** : gabarit commun des applis U-CIE Labs (icône, « U-CIE LABS », nom avec point rouge, pastilles version, « Licence MIT », « Vos données restent dans votre dossier OpenTKeeper », © 2026 Philippe Buschini · www.buschini.com, crédits et licences, « fourni « tel quel », sans garantie »).
 9. **Activité** (entre Journal et Time sheets dans le menu) : la charge de travail d'une année, voir 7.5.

@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import __version__
+from .config import DEFAULTS
 from .core import editing, totals, updates
 from .core.activity import DAY_STEPS, WEEK_STEPS, activity, level
 from .core.billing import Billing, forgotten, month
@@ -145,6 +146,12 @@ class Api:
         self._config.set(check_updates=bool(enabled))
 
     @_exposed
+    def set_day_hours(self, hours):
+        if not totals.is_day_length(hours):
+            raise CoreError("day_hours_invalid")
+        self._config.set(day_hours=hours)
+
+    @_exposed
     def hide_update(self):
         """Not again for this version."""
         self._config.set(hidden_update=self._config["latest"])
@@ -167,6 +174,7 @@ class Api:
             "files": names, "tags": list(self._tags.all().items()),
             "template": TEMPLATE_NAME, "has_template": (self._root / TEMPLATE_NAME).exists(),
             "warnings": self._template_warnings(),
+            "day_hours": self._day_hours(),
             "check_updates": bool(self._config["check_updates"]),
             "last_check": self._config["last_check"],
         }
@@ -471,6 +479,10 @@ class Api:
         # Choosing the root folder takes the full window.
         return bool(self._config["mini"] and self._root), bool(self._config["on_top"])
 
+    def _day_hours(self):
+        hours = self._config["day_hours"]  # the file may have been edited by hand
+        return hours if totals.is_day_length(hours) else DEFAULTS["day_hours"]
+
     def _template_warnings(self):
         try:
             return template_warnings(self._root)
@@ -593,6 +605,7 @@ class Api:
                 "month": totals.total(slices, now, today.replace(day=1), today),
                 "dossier": totals.total(cumulated, now),
             },
+            "dossier_days": totals.in_days(totals.total(cumulated, now), self._day_hours()),
             "since": first and first.isoformat(),
             "slices": [
                 {
