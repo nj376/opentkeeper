@@ -8,7 +8,7 @@
 <p align="center"><strong>Le temps passé pour chaque client, du chrono à la time sheet.</strong></p>
 
 <p align="center">
-OpenTKeeper est un chrono de bureau pour macOS. Il mesure le temps passé par dossier client et par action, le garde dans des fichiers texte que vous pouvez ouvrir sans lui, et en tire des time sheets Excel dans votre propre modèle. Vos deux Mac partagent un dossier Dropbox : pas de compte, pas de serveur.
+OpenTKeeper est un chrono de bureau pour macOS. Il mesure le temps passé par dossier client et par action, le garde dans des fichiers texte que vous pouvez ouvrir sans lui, et en tire des time sheets Excel dans votre propre modèle. Si vous avez plusieurs Mac, un portable et un poste fixe par exemple, vous pouvez les synchroniser à travers Dropbox, sans compte à créer ni serveur à installer.
 </p>
 
 <p align="center">

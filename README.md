@@ -8,7 +8,7 @@
 <p align="center"><strong>The time spent for each client, from the timer to the time sheet.</strong></p>
 
 <p align="center">
-OpenTKeeper is a desktop time tracker for macOS. It measures the time spent per client project and per action, keeps it in text files you can open without it, and turns it into Excel time sheets in your own template. Your two Macs share a Dropbox folder: no account, no server.
+OpenTKeeper is a desktop time tracker for macOS. It measures the time spent per client project and per action, keeps it in text files you can open without it, and turns it into Excel time sheets in your own template. If you use more than one Mac, say a laptop and a desktop, you can keep them in sync through Dropbox, with no account to create and no server to set up.
 </p>
 
 <p align="center">
