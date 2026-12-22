@@ -228,16 +228,16 @@ input[type=radio]:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 footer{display:grid;gap:4px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
 a{color:var(--text)}
 
-.update{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 32px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:13.5px}
-.update .grow{color:var(--muted)}
+.update{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 32px;background:var(--brand);color:var(--surface);font-size:13.5px}
+.update :focus-visible{outline-color:currentColor}
 .update .mono{white-space:nowrap}
-.update .btn{color:var(--text);text-decoration:none}
+.update .btn{border-color:transparent;color:var(--text);text-decoration:none}
 .switch{flex:none;width:38px;height:22px;padding:3px;border:0;border-radius:999px;background:var(--off)}
 .switch::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .switch[aria-checked=true]{background:var(--brand)}
 .switch[aria-checked=true]::before{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.switch::before{transition:none}}
-#mini-update{border:0}
+#mini-update{border:0;background:var(--brand);color:var(--surface)}
 
 /* Activity: --l0 to --l5 are one ramp, checked for contrast in both themes. */
 .shade{display:inline-block;width:14px;height:14px;padding:0;border:0;border-radius:27%;background:var(--surface2)}

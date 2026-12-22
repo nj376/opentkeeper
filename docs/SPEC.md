@@ -245,7 +245,7 @@ L'appli sera publiée sur GitHub en dépôt public, sous licence MIT.
 
 - Au lancement, puis au plus une fois par 24 h, l'appli interroge l'API publique GitHub : `GET https://api.github.com/repos/<compte>/opentkeeper/releases/latest`. Pas de jeton, pas de compte.
 - Elle compare le `tag_name` à sa version (comparaison sémantique, avec `packaging.version`). Les pré-versions sont ignorées.
-- Si une version plus récente existe, un **bandeau discret** s'affiche en haut du volet principal (et une pastille dans le mode mini) : « Version X.Y.Z disponible », avec deux actions : « Voir les nouveautés » (ouvre la page de la Release dans le navigateur) et « Plus tard » (masque le bandeau pour cette version). La commande de mise à jour, `pipx upgrade opentkeeper`, est rappelée avec un bouton pour la copier.
+- Si une version plus récente existe, un **bandeau rouge**, bien visible, s'affiche en haut du volet principal (et une pastille dans le mode mini) : « Version X.Y.Z disponible », avec deux actions : « Voir les nouveautés » (ouvre la page de la Release dans le navigateur) et « Plus tard » (masque le bandeau pour cette version). La commande de mise à jour, `pipx upgrade opentkeeper`, est rappelée avec un bouton pour la copier.
 - **Rien ne s'installe automatiquement.**
 - Sans réseau, en cas d'erreur ou de limite de l'API, l'appli ne dit rien et réessaie au prochain lancement. La vérification ne doit jamais ralentir le démarrage (fil d'exécution à part, délai court).
 - Réglages : un interrupteur « Vérifier les mises à jour » (activé par défaut), la date de la dernière vérification et un bouton « Vérifier maintenant ». Une phrase indique ce qui est envoyé : uniquement une requête anonyme à GitHub, aucune donnée du journal.
