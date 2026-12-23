@@ -111,7 +111,7 @@ class Billing:
         return ClosingPlan(start, today, replaces, sheet, path, running, lost)
 
     def close(self, client, dossier, now, overwrite=False):
-        """Stop the timers, write the last time sheet, then close for good.
+        """Stop the timers, write the last time sheet, then close.
 
         Whatever can be refused is checked first, and the project stays active
         if the time sheet fails. Return the path, or None without a time sheet.

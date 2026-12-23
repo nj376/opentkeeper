@@ -84,7 +84,7 @@ Il a été écrit pour **macOS** et testé sur un Mac Apple Silicon (macOS 26). 
 <img src="docs/assets/fr/projects.png" alt="L'écran Dossiers" width="100%">
 
 - **Par client →** chaque dossier affiche son cumul, toutes années confondues.
-- **Clôture →** arrête les chronos, génère la dernière time sheet, puis retire le dossier du chrono. **La clôture est définitive** : un dossier clôturé ne se rouvre pas. Son temps reste dans le journal et l'export reste possible.
+- **Clôture →** arrête les chronos, génère la dernière time sheet, puis retire le dossier du chrono. Son temps reste dans le journal, l'export reste possible, et **Rouvrir** remet le dossier dans le chrono.
 - **Heures oubliées →** le temps qui ne figure dans aucune time sheet définitive est signalé.
 
 ## Facturez le bon total.

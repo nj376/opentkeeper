@@ -84,7 +84,7 @@ It was written for **macOS** and tested on an Apple Silicon Mac (macOS 26). Inte
 <img src="docs/assets/projects.png" alt="The Projects screen" width="100%">
 
 - **Grouped by client →** each project shows its total over all years.
-- **Closing →** stops the timers, generates the last time sheet, then removes the project from the timer. **Closing is final**: a closed project cannot be reopened. Its time stays in the journal and can still be exported.
+- **Closing →** stops the timers, generates the last time sheet, then removes the project from the timer. Its time stays in the journal and can still be exported, and **Reopen** puts the project back in the timer.
 - **Forgotten hours →** time that no final time sheet covers is flagged.
 
 ## Bill the right total.

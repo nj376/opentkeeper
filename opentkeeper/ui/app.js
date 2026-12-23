@@ -661,9 +661,10 @@ function projectRow(p) {
       p.running ? h("span", { class: "pill running" }, h("i", { class: "live" }), t("projects.running")) : null,
       h("span", { class: "total" }, long(p.minutes)),
       h("button", { type: "button", class: "btn icon", "aria-label": `${t("dossier.edit")} ${p.dossier}`, onclick: () => editNote(p) }, icon("pencil")),
-      p.active
-        ? h("button", { type: "button", class: "btn small", "aria-label": `${t("projects.close")} ${p.dossier}`, onclick: () => askClosing(key) }, t("projects.close"))
-        : h("button", { type: "button", class: "btn small", onclick: () => openSheet(key, "previous") }, t("nav.sheets"))),
+      ...(p.active
+        ? [h("button", { type: "button", class: "btn small", "aria-label": `${t("projects.close")} ${p.dossier}`, onclick: () => askClosing(key) }, t("projects.close"))]
+        : [h("button", { type: "button", class: "btn small", "aria-label": `${t("projects.reopen")} ${p.dossier}`, onclick: (event) => submitOnce(event.currentTarget, () => reopenProject(key)) }, t("projects.reopen")),
+          h("button", { type: "button", class: "btn small", onclick: () => openSheet(key, "previous") }, t("nav.sheets"))])),
     isKey(closing?.key, p) ? closingBox(p) : null);
 }
 
@@ -701,6 +702,13 @@ async function closeProject(key, overwrite) {
   closing = error ? { key, error } : null;
   $("closed-done").hidden = Boolean(error);
   if (!error) done("closed-done", t("closing.done", { dossier: key[1] }), call.result);
+  loadProjects();
+}
+
+async function reopenProject(key) {
+  if (!await act("reopen_dossier", ...key)) return;
+  $("closed-done").hidden = true;
+  toast(t("projects.reopened", { dossier: key[1] }));
   loadProjects();
 }
 

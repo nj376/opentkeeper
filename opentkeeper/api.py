@@ -368,6 +368,10 @@ class Api:
         self._last_sheet = self._billing.close(client, dossier, self._now(), overwrite)
         return self._last_sheet and self._sheet_name(self._last_sheet)
 
+    @_exposed
+    def reopen_dossier(self, client, dossier):
+        self._dossiers.reopen(client, dossier)
+
     @_query
     def sheet(self, dossier, period, first=None, last=None):
         """The time sheets screen. `period` is "previous", "current" or "custom"."""

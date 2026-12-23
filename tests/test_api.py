@@ -237,6 +237,9 @@ def test_projects_screen(launch):
     assert api.closing_plan("A", "B")["result"]["first"] is None
     answer = api.close_dossier("A", "B")
     assert (answer["result"], answer["state"]["main"], answer["state"]["dossiers"]) == (None, None, [])
+    assert api.start("A", "B", "DEV")["error"]["code"] == "dossier_closed"
+    assert api.reopen_dossier("A", "B")["state"]["dossiers"] == [("A", "B")]
+    assert api.start("A", "B", "DEV")["state"]["main"]
 
 
 def test_window_mode_is_remembered(launch, tmp_path):

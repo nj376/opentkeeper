@@ -114,7 +114,7 @@
       },
       {
         "question": "What does closing do?",
-        "answer": "It stops the timers of the project, generates the last time sheet, then removes the project from the Timer. **This is final**. The time stays in the journal, and you can still generate time sheets.",
+        "answer": "It stops the timers of the project, generates the last time sheet, then removes the project from the Timer. The time stays in the journal, and you can still generate time sheets.",
         "figure": {
           "steps": [
             ["Timers", "They are stopped."],
@@ -123,6 +123,10 @@
           ],
           "caption": "In this order, once you confirm."
         }
+      },
+      {
+        "question": "Can I reopen a closed project?",
+        "answer": "Yes. In **Projects**, on the “Closed” tab, click **Reopen**. The project returns to the Timer, with all its slices and time sheets."
       },
       {
         "question": "Why is a project reported as missing?",

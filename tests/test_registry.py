@@ -28,6 +28,10 @@ def test_create_and_close(tmp_path):
         with pytest.raises(CoreError) as error:
             call()
         assert error.value.code == code
+    dossiers.record_timesheet("MARTIN SA", "AUDIT SÉCURITÉ", D, D, D)
+    dossiers.reopen("MARTIN SA", "AUDIT SÉCURITÉ")
+    again = dossiers.require_active("MARTIN SA", "AUDIT SÉCURITÉ")
+    assert (again["cloture_le"], again["note"], len(again["timesheets"])) == (None, "Contact : DSI", 1)
 
 
 @pytest.mark.parametrize("text", ["", "{", "[]", "{}", '{"dossiers": [{"client": "A"}]}',

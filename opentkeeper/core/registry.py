@@ -123,7 +123,7 @@ class Dossiers(_JsonFile):
             self._save(data)
 
     def close(self, client, nom, today):
-        """Final. The caller has stopped the timers and generated the time sheet."""
+        """The caller has stopped the timers and generated the time sheet."""
         with self._lock:
             data = self._load()
             found = self._require(data, client, nom)
@@ -131,6 +131,14 @@ class Dossiers(_JsonFile):
                 raise CoreError("dossier_closed", client=client, dossier=nom)
             found["etat"] = CLOSED
             found["cloture_le"] = today.isoformat()
+            self._save(data)
+
+    def reopen(self, client, nom):
+        """Active again, with its slices and its past time sheets."""
+        with self._lock:
+            data = self._load()
+            found = self._require(data, client, nom)
+            found.update(etat=ACTIVE, cloture_le=None)
             self._save(data)
 
     def record_timesheet(self, client, nom, start, end, today):

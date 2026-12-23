@@ -180,6 +180,9 @@ tr.current td{background:var(--surface2)}
 .right{text-align:right}
 td.right,td.action{font-weight:600;font-variant-numeric:tabular-nums}
 td.running{color:var(--brand)}
+/* Long labels wrap: the pencil at the end of the row must stay in view. */
+#journal-rows td:nth-child(2),#journal-rows td.action{white-space:normal;overflow-wrap:anywhere}
+#journal-rows td:nth-child(2){min-width:120px}
 td .btn.icon{width:30px;min-height:30px;border:0;background:none;color:var(--muted)}
 .panel{flex:none;width:330px;display:grid;gap:12px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 8px 24px -10px var(--shadow)}
 .panel h2{font:800 18px Archivo,sans-serif}

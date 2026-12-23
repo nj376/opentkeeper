@@ -120,7 +120,8 @@ Une même fenêtre (maquette 4) sert à corriger une tranche existante, à en aj
   1. arrêter les chronos en cours sur ce dossier ;
   2. générer la dernière time sheet, de la fin de la précédente time sheet du dossier (ou de sa première tranche) jusqu'à aujourd'hui ;
   3. passer le dossier à l'état `cloture`, ce qui le retire des listes du chrono.
-- La clôture est **définitive** : pas de réouverture. Un dossier clôturé reste visible dans l'onglet « Clôturés » et on peut toujours en générer une time sheet.
+- Un dossier clôturé reste visible dans l'onglet « Clôturés » et on peut toujours en générer une time sheet.
+- **Rouvrir** : depuis l'onglet « Clôturés », sans confirmation. Le dossier redevient `actif`, sa date de clôture est effacée, ses tranches et l'historique de ses time sheets ne changent pas.
 
 ## 6. Time sheet
 

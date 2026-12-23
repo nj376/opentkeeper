@@ -114,7 +114,7 @@
       },
       {
         "question": "Que fait la clôture ?",
-        "answer": "Elle arrête les chronos du dossier, génère la dernière time sheet, puis retire le dossier du Chrono. **C'est définitif**. Le temps reste dans le journal, et vous pouvez encore générer des time sheets.",
+        "answer": "Elle arrête les chronos du dossier, génère la dernière time sheet, puis retire le dossier du Chrono. Le temps reste dans le journal, et vous pouvez encore générer des time sheets.",
         "figure": {
           "steps": [
             ["Chronos", "Ils sont arrêtés."],
@@ -123,6 +123,10 @@
           ],
           "caption": "Dans cet ordre, après votre confirmation."
         }
+      },
+      {
+        "question": "Puis-je rouvrir un dossier clôturé ?",
+        "answer": "Oui. Dans **Dossiers**, onglet « Clôturés », cliquez sur **Rouvrir**. Le dossier revient dans le Chrono, avec toutes ses tranches et ses time sheets."
       },
       {
         "question": "Pourquoi un dossier est-il signalé comme absent ?",
