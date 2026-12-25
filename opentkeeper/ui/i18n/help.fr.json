@@ -236,12 +236,28 @@
   },
   {
     "id": "settings",
-    "title": "Deux Mac et réglages",
+    "title": "Appareils et réglages",
     "go": "Ouvrir les Réglages",
     "entries": [
       {
         "question": "Comment utiliser l'appli sur deux Mac ?",
         "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème, la durée d'une journée et les pauses restent propres à chaque Mac."
+      },
+      {
+        "question": "Puis-je lancer le chrono depuis mon iPhone ?",
+        "answer": "Oui, avec la version téléphone : une page web à ajouter à l'écran d'accueil. Elle lance et arrête un chrono dans le même journal, à travers Dropbox. Tout le reste se fait sur le Mac. Il faut la mettre en place une fois : les étapes sont dans le README, sur la page GitHub d'OpenTKeeper.",
+        "figure": {
+          "steps": [
+            ["iPhone", "Start écrit une ligne."],
+            ["Dropbox", "Le journal se synchronise."],
+            ["Mac", "La tranche apparaît."]
+          ],
+          "caption": "Un seul journal, partagé par tous vos appareils."
+        }
+      },
+      {
+        "question": "Que fait le Mac d'un chrono lancé sur l'iPhone ?",
+        "answer": "Après la synchronisation, il signale un chrono resté ouvert. **Laisser tourner** le reprend dans l'écran Chrono. **Plus tard** ne change rien : arrêtez-le ensuite sur l'iPhone. À l'inverse, l'iPhone peut arrêter un chrono lancé sur le Mac."
       },
       {
         "question": "Que faire d'une copie en conflit ?",

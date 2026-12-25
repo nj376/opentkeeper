@@ -8,7 +8,7 @@
 <p align="center"><strong>Le temps passé pour chaque client, du chrono à la time sheet.</strong></p>
 
 <p align="center">
-OpenTKeeper est un chrono de bureau pour macOS. Il mesure le temps passé par dossier client et par action, le garde dans des fichiers texte que vous pouvez ouvrir sans lui, et en tire des time sheets Excel dans votre propre modèle. Si vous avez plusieurs Mac, un portable et un poste fixe par exemple, vous pouvez les synchroniser à travers Dropbox, sans compte à créer ni serveur à installer.
+OpenTKeeper est un chrono de bureau pour macOS. Il mesure le temps passé par dossier client et par action, le garde dans des fichiers texte que vous pouvez ouvrir sans lui, et en tire des time sheets Excel dans votre propre modèle. Si vous avez plusieurs Mac, un portable et un poste fixe par exemple, vous pouvez les synchroniser à travers Dropbox, sans compte à créer ni serveur à installer. Et depuis un iPhone, vous pouvez lancer et arrêter le chrono.
 </p>
 
 <p align="center">
@@ -56,6 +56,19 @@ Il a été écrit pour **macOS** et testé sur un Mac Apple Silicon (macOS 26). 
 - **Tâches en parallèle →** une compilation ou un export peut tourner à côté du travail principal. Les deux comptent en entier.
 - **Mode mini →** une petite fenêtre qui peut rester au premier plan.
 - **Chrono resté ouvert →** si vous avez oublié d'arrêter, ou laissé tourner l'autre Mac, OpenTKeeper vous demande quoi faire au lieu de deviner.
+
+## Lancez le chrono depuis votre iPhone.
+
+*Le même journal, dans la poche.*
+
+<p align="center"><img src="docs/assets/fr/phone.png" alt="La version téléphone, prête puis en cours" width="560"></p>
+
+- **Start et Stop →** choisissez un dossier et une action, ou relancez une tranche du jour. Stop arrête aussi un chrono lancé sur un Mac.
+- **Chrono oublié →** s'il date d'un autre jour, la page demande l'heure de fin réelle.
+- **Sans réseau →** la page s'ouvre et montre la dernière lecture. Pour lancer ou arrêter, il faut du réseau.
+- **Le reste sur le Mac →** corrections, tâches en parallèle, clôture et time sheets.
+
+C'est une page web à ajouter à l'écran d'accueil, pas une application de l'App Store. Elle demande [une mise en place](#sur-un-iphone), à faire une seule fois.
 
 ## Corrigez ce qui doit l'être.
 
@@ -124,6 +137,24 @@ opentkeeper                                            # lancer l'appli
 
 Installez OpenTKeeper, puis choisissez le même dossier Dropbox. Utilisez un seul Mac à la fois : travailler sur les deux en même temps peut créer des copies en conflit dans Dropbox. OpenTKeeper les signale et ne les compte pas dans les totaux.
 
+### Sur un iPhone
+
+La version téléphone est une page web qui parle directement à votre Dropbox, sans serveur entre les deux. Chacun publie la sienne : celle de l'auteur est liée à sa propre app Dropbox. La mise en place demande un compte GitHub et un compte Dropbox.
+
+**1. Copiez le dépôt.** Faites un fork d'OpenTKeeper. Dans **Settings**, **Pages**, choisissez **GitHub Actions** comme source. Votre page aura l'adresse `https://VOTRE-COMPTE.github.io/opentkeeper/`.
+
+**2. Créez une app Dropbox.** Sur [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps), choisissez **Scoped access**, puis **App folder**. Dans **Permissions**, cochez `files.content.read` et `files.content.write`, puis validez avec **Submit**. Dans **Settings**, ajoutez l'adresse de votre page aux **Redirect URIs**, avec la barre finale.
+
+**3. Reliez les deux.** Dans votre fork, écrivez l'**App key** dans `mobile/config.js`. Elle est publique. L'**App secret** ne sert pas : ne le mettez jamais dans le dépôt. Lancez ensuite le workflow **mobile** dans l'onglet **Actions**.
+
+**4. Connectez l'iPhone.** Ouvrez votre page dans Safari, touchez **Partager**, puis **Sur l'écran d'accueil**. Ouvrez-la depuis l'écran d'accueil et connectez-vous à Dropbox à cet endroit.
+
+**5. Déplacez vos données.** Dropbox a créé un dossier au nom de votre app, dans `Dropbox/Applications` ou `Dropbox/Apps`. Fermez OpenTKeeper sur tous vos Mac, faites une copie de sauvegarde, déplacez-y le contenu de votre dossier OpenTKeeper, puis choisissez ce nouvel emplacement dans les Réglages de chaque Mac.
+
+La page n'a accès qu'à ce dossier, pas au reste de votre Dropbox. **Toute autre page publiée sous la même adresse `github.io` pourrait lire l'autorisation gardée dans le téléphone** : si vous en publiez d'autres, donnez à celle-ci son propre nom de domaine. En cas de perte du téléphone, retirez l'accès dans les applications connectées de votre compte Dropbox.
+
+Testé sur un iPhone. Android n'a pas été testé.
+
 ### Prérequis
 
 macOS, Python 3.11 ou plus, et [pipx](https://pipx.pypa.io). Excel, ou toute application qui ouvre les fichiers `.xlsx`, pour lire les time sheets.
@@ -176,6 +207,7 @@ pipx upgrade opentkeeper
 |---|---|
 | Installer OpenTKeeper | [Démarrer](#démarrer) |
 | L'utiliser sur deux Mac | [Sur un second Mac](#sur-un-second-mac) |
+| Lancer le chrono depuis mon iPhone | [Sur un iPhone](#sur-un-iphone) |
 | Lire ou modifier mes données sans l'appli | [Le journal](#le-journal) |
 | Mettre mon logo sur les time sheets | [Le modèle Excel](#le-modèle-excel) |
 | Comprendre comment ça marche | L'écran **Aide**, ou le bouton **Aide** de chaque écran |
@@ -211,6 +243,7 @@ pipx upgrade opentkeeper
 | Fenêtre | pywebview |
 | Règles | Python, dans `opentkeeper/core`, testé sans l'interface |
 | Excel | openpyxl, Pillow |
+| Téléphone | Une page web, dans `mobile/`, qui parle à Dropbox. Ses quelques règles sont comparées à celles du Mac par les tests |
 | Données | Fichiers CSV et JSON, pas de base de données |
 
 Pour travailler sur le code :

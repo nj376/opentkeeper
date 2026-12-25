@@ -236,12 +236,28 @@
   },
   {
     "id": "settings",
-    "title": "Two Macs and settings",
+    "title": "Devices and settings",
     "go": "Open Settings",
     "entries": [
       {
         "question": "How do I use the app on two Macs?",
         "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme, the length of a day and the pauses belong to each Mac."
+      },
+      {
+        "question": "Can I start the timer from my iPhone?",
+        "answer": "Yes, with the phone version: a web page to add to the Home Screen. It starts and stops a timer in the same journal, through Dropbox. Everything else is done on the Mac. It needs to be set up once: the steps are in the README, on the GitHub page of OpenTKeeper.",
+        "figure": {
+          "steps": [
+            ["iPhone", "Start writes a line."],
+            ["Dropbox", "The journal synchronizes."],
+            ["Mac", "The slice appears."]
+          ],
+          "caption": "One journal, shared by all your devices."
+        }
+      },
+      {
+        "question": "What does the Mac do with a timer started on the iPhone?",
+        "answer": "Once synchronized, it reports a timer left open. **Keep it running** takes it over in the Timer screen. **Later** changes nothing: stop it on the iPhone afterwards. The other way round, the iPhone can stop a timer started on the Mac."
       },
       {
         "question": "What should I do with a conflicted copy?",
