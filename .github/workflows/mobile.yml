@@ -3,7 +3,7 @@ name: mobile
 on:
   push:
     branches: [main]
-    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", "opentkeeper/ui/fonts/**", ".github/workflows/mobile.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - run: cp -R opentkeeper/ui/fonts mobile/fonts
       - uses: actions/upload-pages-artifact@v5
         with:
           path: mobile

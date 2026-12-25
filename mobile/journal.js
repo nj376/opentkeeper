@@ -128,13 +128,14 @@ export function parseDossiers(data) {
 
 /* --- Totals --- */
 
+export const minutesOf = (pieces) =>
+  pieces.reduce((sum, piece) => sum + minuteOf(piece.end) - minuteOf(piece.start), 0);
+
 // Minutes of a slice on one day; an open one runs until `now`. Overlaps count in full.
 export function minutesOn(slice, day, now) {
   const start = `${slice.day}T${slice.start}`;
   const end = slice.end ? `${slice.day}T${slice.end}` : now > start ? now : start;
-  return splitAtMidnight(start, end)
-    .filter((piece) => piece.day === day)
-    .reduce((sum, piece) => sum + minuteOf(piece.end) - minuteOf(piece.start), 0);
+  return minutesOf(splitAtMidnight(start, end).filter((piece) => piece.day === day));
 }
 export const totalOn = (slices, day, now) => slices.reduce((sum, s) => sum + minutesOn(s, day, now), 0);
 
@@ -185,6 +186,7 @@ export async function readAll(store, now) {
   const [registry, ...years] = await Promise.all([
     store.read("/dossiers.json"), ...[year - 1, year].map((y) => readYear(store, String(y).padStart(4, "0")))]);
   return {
+    found: Boolean(registry), // false when the Dropbox folder does not hold the data yet
     dossiers: registry ? parseDossiers(fromBytes(registry.bytes)) : [],
     years,
     slices: years.flatMap((y) => y.slices),

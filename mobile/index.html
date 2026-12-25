@@ -3,22 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.dropboxapi.com https://content.dropboxapi.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="OpenTKeeper">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="trial.css">
-<title>OpenTKeeper, essai de connexion</title>
-<script type="module" src="trial.js"></script>
+<link rel="stylesheet" href="style.css">
+<title>OpenTKeeper</title>
+<script type="module" src="app.js"></script>
 </head>
-<body>
-<h1>OpenTKeeper</h1>
-<p>Essai de connexion. Cette page n'écrit que dans le fichier <b>essai.txt</b>.</p>
-<p id="mode"></p>
-<button type="button" id="sign-in" hidden>Se connecter à Dropbox</button>
-<button type="button" id="check" hidden>Lancer l'essai</button>
-<button type="button" id="sign-out" class="second" hidden>Se déconnecter</button>
-<ol id="report" role="status"></ol>
+<body hidden>
+
+<svg hidden aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9A6 6 0 0 0 6.3 9.6 4.8 4.8 0 0 0 7 19z"/></symbol>
+  <symbol id="cloud-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9.5 5.6A6 6 0 0 1 17.9 10a4.5 4.5 0 0 1 2.7 7.4M17 19H7a4.8 4.8 0 0 1-.7-9.4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+</svg>
+
+<main id="connect" hidden>
+  <span class="app-icon" aria-hidden="true">T</span>
+  <h1>OpenTKeeper</h1>
+  <p class="lead" data-i18n="connect.text"></p>
+  <button type="button" class="big" id="sign-in" data-i18n="connect.button"></button>
+  <p class="callout"><svg class="i" aria-hidden="true"><use href="#lock"/></svg><span data-i18n="connect.privacy"></span></p>
+</main>
+
+<main id="app" hidden>
+  <header>
+    <h1 class="product">OpenTKeeper<i class="dot"></i></h1>
+    <span id="sync" class="pill" role="status"></span>
+  </header>
+  <div id="open"></div>
+  <p class="callout" id="empty" hidden></p>
+  <form class="card" id="start-form" novalidate hidden>
+    <label><span data-i18n="field.dossier"></span>
+      <span class="select"><select id="dossier"></select><svg class="i" aria-hidden="true"><use href="#chevron"/></svg></span></label>
+    <label><span data-i18n="field.action"></span>
+      <input id="action" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
+    <div id="recent" class="chips" role="group"></div>
+    <button type="submit" class="big" id="start"><svg class="i" aria-hidden="true"><use href="#play"/></svg><span data-i18n="timer.start"></span></button>
+  </form>
+  <p class="callout warn" id="offline" hidden><svg class="i" aria-hidden="true"><use href="#cloud-off"/></svg><span id="offline-text"></span></p>
+  <section aria-labelledby="today-title">
+    <div class="today"><h2 id="today-title" data-i18n="today.title"></h2><span id="total"></span></div>
+    <div id="slices"></div>
+  </section>
+  <p class="muted" id="bad" hidden></p>
+  <button type="button" class="plain" id="sign-out" data-i18n="sign_out"></button>
+</main>
+
+<p id="message" role="alert"></p>
 </body>
 </html>

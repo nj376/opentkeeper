@@ -289,7 +289,8 @@ Une page web, dans `mobile/`, que l'on ajoute à l'écran d'accueil de l'iPhone.
 - **Pas de Pause** : on arrête, puis on relance la tranche depuis la liste du jour.
 - **Chrono oublié** : si la tranche ouverte date d'un autre jour, la page propose d'indiquer l'heure de fin réelle, jamais dans le futur, ou de laisser tourner.
 - **Au changement d'année**, la fin est écrite dans le nouveau journal avant de fermer la ligne de l'ancien : une coupure de réseau laisse un doublon visible plutôt qu'une perte de temps.
-- **Sans réseau** : le chrono affiché continue, mais on ne peut ni lancer ni arrêter.
+- **Sans réseau** : la page s'ouvre quand même et montre la dernière lecture, gardée dans le téléphone jusqu'à la déconnexion. Le chrono affiché continue, mais on ne peut ni lancer ni arrêter.
+- **Relecture** : à l'ouverture, après chaque geste, puis toutes les 30 secondes tant que la page est visible.
 - **Total du jour** : même calcul que « aujourd'hui » sur le Mac.
 - Langue et thème : ceux du téléphone.
 

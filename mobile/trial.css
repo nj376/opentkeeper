@@ -1,7 +1,0 @@
-body{margin:0;padding:max(24px,env(safe-area-inset-top)) 20px 32px;background:#faf8f5;color:#18181b;font:16px/1.5 -apple-system,system-ui,sans-serif}
-button{display:block;width:100%;min-height:56px;margin:12px 0;border:0;border-radius:14px;background:#18181b;color:#fff;font:600 17px -apple-system,system-ui,sans-serif}
-button.second{border:1px solid #e6e0d7;background:#fff;color:#18181b}
-button:disabled{opacity:.5}
-[hidden]{display:none}
-li{margin:8px 0;overflow-wrap:anywhere}
-.bad{color:#b42318;font-weight:600}

@@ -4,6 +4,7 @@ The scripts run in the JavaScript engine that ships with macOS.
 """
 
 import json
+import re
 import subprocess
 from datetime import date, datetime
 from pathlib import Path
@@ -258,3 +259,18 @@ def test_new_year_stop_interrupted_then_repeated(tmp_path):
     assert first == "offline"
     assert last["/journal-2027.csv"] == HEADER.decode() + "DUPONT;SITE;DEV;2027-01-01;00:00;00:45\n"
     assert OPEN.decode() not in last["/journal-2026.csv"]
+
+
+def test_translations():
+    fr, en = (json.loads((ROOT / "mobile/i18n" / f).read_text("utf-8")) for f in ("fr.json", "en.json"))
+    assert fr.keys() == en.keys()
+    for key in fr:
+        assert set(re.findall(r"{\w+}", fr[key])) == set(re.findall(r"{\w+}", en[key])), key
+        assert "\u2014" not in fr[key] + en[key]
+        assert not re.search(r"(?<!\u00a0)[:;?!»]|«(?!\u00a0)", fr[key]), key
+    scripts = "".join((ROOT / "mobile" / f).read_text("utf-8") for f in ("app.js", "journal.js", "dropbox.js"))
+    page = (ROOT / "mobile" / "index.html").read_text("utf-8")
+    used = set(re.findall(r'data-i18n="([\w.]+)"', page)) | set(re.findall(r'"((?:%s)\.\w+)"' % "|".join(
+        {k.split(".")[0] for k in fr if "." in k}), scripts))
+    used |= {f"error.{c}" for c in re.findall(r'(?:Rule|Dropbox)Error\("(\w+)"', scripts)}
+    assert used - {"error.conflict"} <= fr.keys()
