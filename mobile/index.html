@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.dropboxapi.com https://content.dropboxapi.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="OpenTKeeper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="trial.css">
+<title>OpenTKeeper, essai de connexion</title>
+<script type="module" src="trial.js"></script>
+</head>
+<body>
+<h1>OpenTKeeper</h1>
+<p>Essai de connexion. Cette page n'écrit que dans le fichier <b>essai.txt</b>.</p>
+<p id="mode"></p>
+<button type="button" id="sign-in" hidden>Se connecter à Dropbox</button>
+<button type="button" id="check" hidden>Lancer l'essai</button>
+<button type="button" id="sign-out" class="second" hidden>Se déconnecter</button>
+<ol id="report" role="status"></ol>
+</body>
+</html>
