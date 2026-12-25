@@ -111,6 +111,10 @@ C'est une page web à ajouter à l'écran d'accueil, pas une application de l'Ap
 - **Votre période →** le mois dernier, ce mois-ci, ou les dates de votre choix.
 - **Votre fichier →** une time sheet existante n'est jamais remplacée sans vous demander.
 
+<img src="docs/assets/fr/customize.png" alt="L'écran Personnaliser la time sheet" width="100%">
+
+- **Votre présentation →** logo, couleur, textes, détail des actions, récapitulatif par tag, zone de signature. L'aperçu suit chaque changement.
+
 ## Démarrer
 
 ```bash
@@ -179,7 +183,9 @@ DUPONT;REFONTE SITE;DEV;2026-12-21;14:00;
 
 ## Le modèle Excel
 
-Un fichier `modele-timesheet.xlsx` sobre est créé dans votre dossier la première fois. Ouvrez-le depuis les Réglages, ajoutez votre logo, vos couleurs et vos polices, et gardez ces repères là où vous voulez les valeurs :
+Dans **Time sheets**, cliquez sur **Personnaliser** : logo, coordonnées, couleur, police, textes, détail des actions, récapitulatif par tag, zone de signature, format des dates et des durées. L'aperçu suit chaque changement. OpenTKeeper en fait un fichier `modele-timesheet.xlsx` dans votre dossier, commun à tous vos clients.
+
+Pour aller plus loin, ouvrez ce fichier dans Excel et gardez ces repères là où vous voulez les valeurs :
 
 | Repère | Remplacé par |
 |---|---|
@@ -189,9 +195,11 @@ Un fichier `modele-timesheet.xlsx` sobre est créé dans votre dossier la premi�
 | `{{tag}}` | Le tag. Sa ligne est répétée pour chaque tag du jour. |
 | `{{duree}}` | Temps de ce jour pour ce tag |
 | `{{total_jour}}` | Total du jour, sur sa propre ligne |
+| `{{action}}`, `{{duree_action}}` | Facultatif, sur la ligne qui suit `{{tag}}` : chaque action du tag et son temps |
+| `{{recap_tag}}`, `{{recap_duree}}` | Facultatif, sous les jours : chaque tag et son temps sur la période |
 | `{{total_reel}}`, `{{total_facture}}` | Total exact, total facturé |
 
-Les images placées dans la feuille sont conservées. Les zones de texte, les formes, les graphiques et les images d'en-tête ne le sont pas : OpenTKeeper vous prévient si votre modèle en contient.
+Les images placées dans la feuille sont conservées. Les zones de texte, les formes, les graphiques et les images d'en-tête ne le sont pas : OpenTKeeper vous prévient si votre modèle en contient. Un modèle modifié dans Excel n'est jamais remplacé sans votre accord, et une copie en est gardée.
 
 ## Mises à jour
 

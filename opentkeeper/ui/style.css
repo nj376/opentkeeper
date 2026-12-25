@@ -244,6 +244,58 @@ a{color:var(--text)}
 @media (prefers-reduced-motion:reduce){.switch::before{transition:none}}
 #mini-update{border:0;background:var(--brand);color:var(--surface)}
 
+/* Customizing the time sheet. The sheet is white in both themes, as in Excel. */
+[data-screen=design] .sheet-side{gap:18px}
+@media (min-width:861px){body:not(.helping) [data-screen=design] .sheet-side{position:sticky;top:20px}} /* in view beside a long sheet */
+[data-part]{gap:16px}
+[data-part=content] .row,[data-part=texts] .row{padding:12px 14px}
+[data-screen=design] .row small{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+[data-screen=design] input{text-transform:none;font-weight:500}
+[data-screen=design] .segmented button{min-height:32px;padding:0 6px;white-space:nowrap}
+.logo-pick{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px}
+.logo-pick .tile{flex:none;width:64px;height:52px;color:var(--muted)}
+.logo-pick .tile .i{width:22px;height:22px}
+.logo-pick .tile:has(img:not([hidden])){background:#fff}
+.logo-pick .tile:has(img:not([hidden])) .i{display:none}
+.logo-pick img{max-width:58px;max-height:46px}
+.logo-pick .grow{min-width:0;display:grid;gap:6px}
+.logo-pick .btn.small{margin:0}
+.logo-pick .link-danger{min-height:34px;font-size:13px}
+.logo-pick small{font-size:12.5px;line-height:1.4}
+.swatches,.swatches .bar{flex-wrap:nowrap;gap:8px}
+.swatches button{width:32px;height:32px;padding:0;border:3px solid var(--surface);border-radius:50%;box-shadow:0 0 0 1px var(--border)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--text)}
+.swatches label{display:flex;font-weight:500}
+input[type=color]{width:40px;min-height:34px;padding:3px}
+.design-excel{display:grid;justify-items:start;gap:8px;padding-top:16px;border-top:1px solid var(--border)}
+.design-excel .btn.small{margin:0}
+.design-excel small,[data-part=format]>small{font-size:12.5px;line-height:1.45}
+.desk{padding:20px;border-radius:16px;background:var(--surface2);overflow-x:auto}
+.paper{min-width:420px;max-width:680px;margin:0 auto;padding:28px;background:#fff;color:#18181b;font-size:13px;line-height:1.45;box-shadow:0 10px 28px -14px rgba(0,0,0,.45);overflow-wrap:anywhere}
+.paper-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}
+.paper-top p{flex:1;white-space:pre-line;font-size:12px;color:#5f5a53}
+.paper-top img{max-width:200px;max-height:68px}
+.paper-head{display:grid;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--accent)}
+.paper-head b,.paper-head small{font-size:12px;color:#5f5a53}
+.paper-head strong{font-size:23px;line-height:1.3}
+.paper-head span{font-size:16px}
+.paper table{font-size:13px}
+.paper thead tr{background:none}
+.paper th{padding:0 10px 6px;font-size:11px;font-weight:700;color:#5f5a53}
+.paper td{padding:5px 10px;border:0;color:inherit;font-variant-numeric:tabular-nums}
+.paper td:first-child{width:60%;white-space:normal}
+.paper tr>:not(:first-child){width:20%;text-align:right}
+.paper .band td{padding-top:7px;padding-bottom:7px;background:#f7f4ef;font-weight:700}
+.paper .apart td,.paper .ruled td{border-top:1px solid #cfc8bd}
+.paper .strong td{font-weight:700}
+.paper .tag-row td:first-child{padding-left:24px}
+.paper .action-row td{padding-top:1px;padding-bottom:3px;font-size:12px;color:#5f5a53}
+.paper .action-row td:first-child{padding-left:40px}
+.paper .ruled td,.paper .due td{padding-top:9px;padding-bottom:9px}
+.paper .due td{background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700}
+.paper-foot{margin-top:18px;white-space:pre-line;font-size:12px;color:#5f5a53}
+.paper-sign{width:55%;min-height:78px;margin-top:20px;padding:10px 12px;border:1px solid #cfc8bd;font-size:12px}
+
 /* Activity: --l0 to --l5 are one ramp, checked for contrast in both themes. */
 .shade{display:inline-block;width:14px;height:14px;padding:0;border:0;border-radius:27%;background:var(--surface2)}
 .l1{background:var(--l1)}

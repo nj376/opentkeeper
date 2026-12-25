@@ -5,7 +5,7 @@ import re
 import tempfile
 from pathlib import Path
 
-KNOWN_NAMES = re.compile(r"journal-\d{4}\.csv|dossiers\.json|tags\.json")
+KNOWN_NAMES = re.compile(r"journal-\d{4}\.csv|dossiers\.json|tags\.json|timesheet\.json")
 
 
 def read_bytes(path):
@@ -44,7 +44,7 @@ def conflicted_copies(root):
     """Files that look like ours under another name, such as Dropbox conflicts."""
     return sorted(
         p.name
-        for pattern in ("journal-*.csv", "dossiers*.json", "tags*.json")
+        for pattern in ("journal-*.csv", "dossiers*.json", "tags*.json", "timesheet*.json")
         for p in Path(root).glob(pattern)
         if not KNOWN_NAMES.fullmatch(p.name)
     )

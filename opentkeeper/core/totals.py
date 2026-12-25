@@ -71,6 +71,8 @@ class Sheet:
     missing_actions: tuple[str, ...]  # to be filed under a tag first
     open_slices: tuple[Slice, ...]  # in the period but not counted
     actions: dict[str, int] = field(default_factory=dict)  # minutes, tagged or not
+    # Under each (day, tag), the minutes of its actions from A to Z.
+    details: dict[tuple[date, str], dict[str, int]] = field(default_factory=dict)
 
     def day_total(self, day):
         return sum(self.days[day].values())
@@ -82,6 +84,15 @@ class Sheet:
     @property
     def billed(self):
         return billed_hours(self.total)
+
+    @property
+    def tags(self):
+        """Minutes of the whole period for each tag, from A to Z."""
+        found = {}
+        for cells in self.days.values():
+            for tag, minutes in cells.items():
+                found[tag] = found.get(tag, 0) + minutes
+        return dict(sorted(found.items(), key=_alphabetical))
 
 
 def _alphabetical(item):
@@ -97,7 +108,7 @@ def build_sheet(slices, client, dossier, first, last, tag_of):
     closed = sorted(
         (s for s in selected if not s.is_open), key=lambda s: (s.date, s.start)
     )
-    days, missing, actions = {}, {}, {}
+    days, missing, actions, details = {}, {}, {}, {}
     for s in closed:
         minutes = _minutes(s.start, s.end)
         if not minutes:
@@ -109,7 +120,10 @@ def build_sheet(slices, client, dossier, first, last, tag_of):
             continue
         cells = days.setdefault(s.date, {})
         cells[tag] = cells.get(tag, 0) + minutes
+        detail = details.setdefault((s.date, tag), {})
+        detail[s.action] = detail.get(s.action, 0) + minutes
     days = {day: dict(sorted(cells.items(), key=_alphabetical)) for day, cells in days.items()}
     return Sheet(
-        days, tuple(missing), tuple(s for s in selected if s.is_open), actions
+        days, tuple(missing), tuple(s for s in selected if s.is_open), actions,
+        {key: dict(sorted(d.items(), key=_alphabetical)) for key, d in details.items()},
     )

@@ -229,8 +229,12 @@
         "answer": "Time you may not have billed. A time sheet only covers the days before it was generated: if you generate it before the end of the month, generate it again afterwards."
       },
       {
-        "question": "How do I add my logo?",
-        "answer": "In **Settings**, open the Excel template, add your logo to the sheet and save. Keep the markers between double braces: the app replaces them with the values. To get the original template back, move your file away: a new one will be created."
+        "question": "How do I add my logo and change the layout?",
+        "answer": "In **Time sheets**, click **Customize**. The Identity tab sets the logo, your details, the color and the font. The other tabs set the texts, the content and the format of dates and durations. The preview follows every change, and nothing is written before **Save**."
+      },
+      {
+        "question": "Can I still edit the template in Excel?",
+        "answer": "Yes, with **Open in Excel**. Keep the markers between double braces: the app replaces them with the values. If you later save from the Customize screen, the app asks for your agreement and keeps a copy of your version."
       }
     ]
   },

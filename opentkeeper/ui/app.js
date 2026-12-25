@@ -137,8 +137,9 @@ function render() {
   }
   renderUpdate(ready && document.querySelector(`[data-screen="${visible}"]`));
   const live = ready && [state.main, ...state.parallel].some((x) => x?.started_at);
-  draw("nav-items", [ready, live, screen], () => SCREENS.map(([name, symbol]) =>
-    h("button", { type: "button", disabled: !ready, "aria-current": name === screen && "page", onclick: () => show(name) },
+  const current = screen === "design" ? "sheets" : screen;
+  draw("nav-items", [ready, live, current], () => SCREENS.map(([name, symbol]) =>
+    h("button", { type: "button", disabled: !ready, "aria-current": name === current && "page", onclick: () => show(name) },
       icon(symbol), t(`nav.${name}`), name === "timer" && live ? h("i", { class: "live" }) : null)));
   document.body.hidden = false;
   renderHelpPanel(visible);
@@ -148,6 +149,7 @@ function render() {
   if (visible === "activity") loadActivity();
   if (visible === "dossiers") loadProjects();
   if (visible === "sheets") loadSheet();
+  if (visible === "design" && design && drawnLanguage !== language) { drawnLanguage = language; drawDesign(); }
   if (visible === "settings") loadSettings();
   if (visible === "help") renderHelp();
   if (visible === "about") renderAbout();
@@ -858,6 +860,177 @@ async function generate(overwrite) {
   }
 }
 
+/* --- Customizing the time sheet --- */
+
+const COLORS = [["ink", "#18181b"], ["red", "#c4001a"], ["blue", "#1d4e89"], ["green", "#1d7a4f"], ["ochre", "#94600f"]];
+// The sample: for each day, its tags; for each tag, its actions. Numbers point into design.sample_labels.
+const SAMPLE = [
+  ["2026-12-21", [[1, [[2, 200]]], [4, [[5, 60]]]]],
+  ["2026-12-22", [[1, [[2, 85], [3, 45]]], [4, [[5, 50]]]]],
+  ["2026-12-23", [[6, [[7, 150]]]]],
+];
+let design = null; // the choices being made, with the logo as a data URL
+let designSaved = null; // as they are in the folder
+let designSection = "identity";
+let drawnLanguage = null; // the choices are only drawn again for another language
+let designLogo = null; // a logo picked since, not saved yet
+
+async function openDesign() {
+  show("design");
+  if (design && JSON.stringify(design) !== designSaved) return drawDesign(); // keep unsaved choices
+  settleDesign();
+  const { result, error } = await query("template_layout");
+  $("design-body").hidden = Boolean(error);
+  $("design-save").disabled = $("design-reset").disabled = Boolean(error);
+  if (error) return toast(errorText(error));
+  keepDesign(result);
+}
+
+function keepDesign({ options, logo, foreign, fonts }) {
+  design = { ...options, logo: logo || null };
+  designSaved = JSON.stringify(design);
+  designLogo = null;
+  $("design-font").replaceChildren(...fonts.map((name) => h("option", { value: name }, name)));
+  $("design-foreign").hidden = !foreign;
+  drawDesign();
+}
+
+function settleDesign() {
+  for (const id of ["replace", "saved", "error"]) $(`design-${id}`).hidden = true;
+}
+
+function change(name, value) {
+  design[name] = value;
+  settleDesign();
+  drawDesign();
+}
+
+// As in the template: short dates are the same in every language.
+const designDate = (iso, whole) => whole ? date(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  : iso.split("-").reverse().join("/");
+
+function drawDesign() {
+  if (!design) return;
+  for (const button of document.querySelectorAll("[data-section]")) {
+    button.setAttribute("aria-pressed", button.dataset.section === designSection);
+  }
+  for (const part of document.querySelectorAll("[data-part]")) part.hidden = part.dataset.part !== designSection;
+  for (const el of document.querySelectorAll("[data-option]")) {
+    const value = design[el.dataset.option];
+    if (el.type === "button") el.setAttribute("aria-checked", value);
+    else if (el.value !== value) el.value = value;
+    if (el.dataset.hint) el.placeholder = t(el.dataset.hint);
+  }
+  $("design-logo").hidden = $("design-unpick").hidden = !design.logo;
+  if (design.logo) $("design-logo").src = design.logo;
+  $("design-logo-text").textContent = t(design.logo ? "design.logo_set" : "design.logo_none");
+  $("design-pick").textContent = t(design.logo ? "design.logo_change" : "design.logo_pick");
+  const color = COLORS.find(([, hex]) => hex === design.accent);
+  $("design-accent-name").textContent = color ? t(`design.${color[0]}`) : design.accent;
+  for (const [index, button] of [...$("design-colors").children].entries()) {
+    button.setAttribute("aria-pressed", COLORS[index] === color);
+    button.setAttribute("aria-label", t(`design.${COLORS[index][0]}`));
+  }
+  const pair = (id, name, ...labels) => draw(id, design[name], () => labels.map((label, index) =>
+    h("button", { type: "button", "aria-pressed": String(design[name] === Boolean(index)), onclick: () => {
+      change(name, Boolean(index));
+      $(id).children[index].focus(); // the buttons were made anew
+    } }, label)));
+  pair("design-dates", "long_dates", ...[false, true].map((whole) => designDate(SAMPLE[0][0], whole)));
+  pair("design-durations", "decimal", "07:30", designTime(450, true));
+  drawPaper();
+}
+
+const designTime = (minutes, decimal) => decimal
+  ? `${new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minutes / 60)}\u00a0h`
+  : `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+
+// The rows that core/layout.py lays out in the template, with sample figures.
+function drawPaper() {
+  const labels = t("design.sample_labels").split("|");
+  const time = (minutes) => designTime(minutes, design.decimal);
+  const line = (kind, ...cells) => h("tr", { class: kind }, ...cells.map((c) => h("td", {}, c)));
+  const sums = new Map();
+  let total = 0;
+  const rows = SAMPLE.flatMap(([iso, tags]) => {
+    let sum = 0;
+    const lines = tags.flatMap(([tag, actions]) => {
+      const minutes = actions.reduce((all, [, one]) => all + one, 0);
+      sum += minutes;
+      sums.set(tag, (sums.get(tag) ?? 0) + minutes);
+      return [line(design.actions ? "tag-row strong" : "tag-row", labels[tag], time(minutes), ""),
+        ...(design.actions ? [...actions].sort(([a], [b]) => labels[a].localeCompare(labels[b])).map(([action, one]) => line("action-row", labels[action], time(one), "")) : [])];
+    });
+    total += sum;
+    return [line("band", designDate(iso, design.long_dates), "", ""), ...lines,
+      design.day_total ? line("strong", "", "", time(sum)) : null];
+  });
+  if (design.recap) {
+    rows.push(line("band apart", t("template.recap"), "", ""),
+      ...[...sums].sort(([a], [b]) => labels[a].localeCompare(labels[b])).map(([tag, minutes]) => line("tag-row", labels[tag], "", time(minutes))));
+  }
+  if (design.total) rows.push(line("strong ruled", design.total_label, "", time(total)));
+  if (design.billed) rows.push(line("due", design.billed_label, "", time(Math.ceil(total / 60) * 60)));
+  const text = (kind, content) => content.trim() ? h("p", { class: kind }, content.trim()) : null;
+  const paper = $("paper");
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(design.accent.slice(at, at + 2), 16));
+  paper.style.setProperty("--accent", design.accent);
+  paper.style.setProperty("--on-accent", (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#18181b" : "#fff");
+  paper.style.fontFamily = `${design.font}, Arial, sans-serif`;
+  paper.replaceChildren(...[
+    design.logo || design.coords.trim() ? h("div", { class: "paper-top" }, h("p", {}, design.coords.trim()),
+      design.logo ? h("img", { src: design.logo, alt: t("design.logo") }) : null) : null,
+    h("div", { class: "paper-head" }, h("b", {}, design.title), h("strong", {}, "DUPONT"), h("span", {}, labels[0]),
+      h("small", {}, t("template.period").replace("{{periode_debut}}", designDate("2026-12-01")).replace("{{periode_fin}}", designDate("2026-12-31")))),
+    h("table", {}, h("thead", {}, h("tr", {}, ...["work", "duration", "sum"].map((key) => h("th", { scope: "col" }, t(`template.${key}`))))),
+      h("tbody", {}, ...rows.filter(Boolean))),
+    text("paper-foot", design.footer),
+    design.signature ? h("p", { class: "paper-sign" }, h("b", {}, t("template.approval")), h("br"), t("template.signature")) : null,
+  ].filter(Boolean));
+}
+
+function pickLogo(file) {
+  const reader = new FileReader();
+  const refuse = () => showDesignError({ code: "logo_invalid", params: {} });
+  reader.onerror = refuse;
+  reader.onload = () => {
+    const image = new Image();
+    image.onerror = refuse;
+    image.onload = () => { designLogo = reader.result; change("logo", reader.result); };
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showDesignError(error) {
+  settleDesign();
+  $("design-error").textContent = errorText(error);
+  $("design-error").hidden = false;
+}
+
+async function saveDesign(replace) {
+  $("design-save").disabled = $("design-confirm").disabled = true;
+  const sent = JSON.stringify(design);
+  const error = await call("save_template", { ...design, logo: Boolean(design.logo) }, design.logo && designLogo, replace);
+  $("design-save").disabled = $("design-confirm").disabled = false;
+  if (error?.code === "template_foreign") {
+    settleDesign();
+    $("design-copy").textContent = error.params.file;
+    $("design-replace").hidden = false;
+    $("design-confirm").focus();
+    return;
+  }
+  if (error) return showDesignError(error);
+  const kept = call.result;
+  settleDesign();
+  designSaved = sent;
+  if (JSON.stringify(design) === sent) designLogo = null; // else changed while saving
+  $("design-foreign").hidden = true;
+  $("design-saved").replaceChildren(h("p", {}, h("b", {}, t("design.saved")), ` ${t("design.saved_help")}`),
+    ...(kept ? [h("p", {}, `${t("design.kept")} `, h("span", { class: "mono" }, kept))] : []));
+  $("design-saved").hidden = false;
+}
+
 /* --- Help --- */
 
 // **bold** and `code`, for our own texts only.
@@ -963,7 +1136,7 @@ function helpResults(found, words) {
 }
 
 function renderHelpPanel(visible) {
-  const topic = help.find(({ id }) => id === visible);
+  const topic = help.find(({ id }) => id === (visible === "design" ? "sheets" : visible));
   const shown = Boolean(helping && topic && state.root !== null && !state.mini);
   document.body.classList.toggle("helping", shown);
   $("help-panel").hidden = !shown;
@@ -1063,11 +1236,45 @@ function bind() {
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
     button.addEventListener("click", () => act("set_theme", button.dataset.themeChoice));
   }
-  $("open-template").addEventListener("click", async () => {
-    const { error } = await query("open_template");
-    if (error) toast(errorText(error));
-    loadSettings();
+  for (const button of document.querySelectorAll("[data-open-template]")) {
+    button.addEventListener("click", async () => {
+      const { error } = await query("open_template");
+      if (error) toast(errorText(error));
+      if (screen === "settings") loadSettings();
+    });
+  }
+
+  for (const button of document.querySelectorAll("[data-customize]")) button.addEventListener("click", openDesign);
+  $("design-back").addEventListener("click", () => show("sheets"));
+  for (const button of document.querySelectorAll("[data-section]")) {
+    button.addEventListener("click", () => { designSection = button.dataset.section; drawDesign(); });
+  }
+  for (const el of document.querySelectorAll("[data-option]")) {
+    if (el.type === "button") el.addEventListener("click", () => change(el.dataset.option, !design[el.dataset.option]));
+    else el.addEventListener("input", () => change(el.dataset.option, el.value));
+  }
+  $("design-colors").append(...COLORS.map(([, hex]) => {
+    const button = h("button", { type: "button", onclick: () => change("accent", hex) });
+    button.style.background = hex;
+    return button;
+  }));
+  $("design-pick").addEventListener("click", () => $("design-file").click());
+  $("design-file").addEventListener("change", ({ target }) => {
+    if (target.files[0]) pickLogo(target.files[0]);
+    target.value = ""; // the same file can be picked again
   });
+  $("design-unpick").addEventListener("click", () => { designLogo = null; change("logo", null); });
+  $("design-reset").addEventListener("click", async () => {
+    const { result, error } = await query("default_layout");
+    if (error) return toast(errorText(error));
+    design = { ...result, logo: null };
+    designLogo = null;
+    settleDesign();
+    drawDesign();
+  });
+  $("design-save").addEventListener("click", () => saveDesign(false));
+  $("design-cancel").addEventListener("click", settleDesign);
+  $("design-confirm").addEventListener("click", () => saveDesign(true));
 
   $("dossier").addEventListener("change", () => act("select", ...JSON.parse($("dossier").value)));
   $("main-form").addEventListener("submit", (event) => {

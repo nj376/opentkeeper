@@ -111,6 +111,10 @@ It is a web page to add to the Home Screen, not an App Store application. It nee
 - **Your period →** last month, this month, or any dates.
 - **Your file →** an existing time sheet is never replaced without asking.
 
+<img src="docs/assets/customize.png" alt="The Customize the time sheet screen" width="100%">
+
+- **Your layout →** logo, color, texts, action details, summary by tag, signature box. The preview follows every change.
+
 ## Get started
 
 ```bash
@@ -179,7 +183,9 @@ DUPONT;REFONTE SITE;DEV;2026-12-21;14:00;
 
 ## The Excel template
 
-A plain `modele-timesheet.xlsx` is created in your folder the first time. Open it from Settings, add your logo, colors and fonts, and keep these markers where you want the values:
+In **Time sheets**, click **Customize**: logo, your details, color, font, texts, action details, summary by tag, signature box, date and duration formats. The preview follows every change. OpenTKeeper turns it into a `modele-timesheet.xlsx` file in your folder, shared by all your clients.
+
+To go further, open that file in Excel and keep these markers where you want the values:
 
 | Marker | Replaced by |
 |---|---|
@@ -189,9 +195,11 @@ A plain `modele-timesheet.xlsx` is created in your folder the first time. Open i
 | `{{tag}}` | The tag. Its row is repeated for each tag of the day. |
 | `{{duree}}` | Time for that day and that tag |
 | `{{total_jour}}` | Total of the day, on its own row |
+| `{{action}}`, `{{duree_action}}` | Optional, on the row after `{{tag}}`: each action of the tag and its time |
+| `{{recap_tag}}`, `{{recap_duree}}` | Optional, below the days: each tag and its time over the period |
 | `{{total_reel}}`, `{{total_facture}}` | Exact total, billed total |
 
-Images placed in the sheet are kept. Text boxes, shapes, charts and header images are not: OpenTKeeper warns you if your template contains any.
+Images placed in the sheet are kept. Text boxes, shapes, charts and header images are not: OpenTKeeper warns you if your template contains any. A template changed in Excel is never replaced without your agreement, and a copy of it is kept.
 
 ## Updates
 

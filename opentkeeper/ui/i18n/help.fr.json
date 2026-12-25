@@ -229,8 +229,12 @@
         "answer": "Du temps que vous n'avez peut-être pas facturé. Une time sheet ne couvre que les jours d'avant sa génération : si vous la générez avant la fin du mois, générez-la de nouveau ensuite."
       },
       {
-        "question": "Comment mettre mon logo ?",
-        "answer": "Dans les **Réglages**, ouvrez le modèle Excel, ajoutez votre logo dans la feuille et enregistrez. Gardez les repères entre doubles accolades : l'appli les remplace par les valeurs. Pour retrouver le modèle d'origine, déplacez votre fichier : un nouveau sera créé."
+        "question": "Comment mettre mon logo et changer la présentation ?",
+        "answer": "Dans **Time sheets**, cliquez sur **Personnaliser**. L'onglet Identité règle le logo, vos coordonnées, la couleur et la police. Les autres onglets règlent les textes, le contenu et le format des dates et des durées. L'aperçu suit chaque changement, et rien n'est écrit avant **Enregistrer**."
+      },
+      {
+        "question": "Puis-je encore modifier le modèle dans Excel ?",
+        "answer": "Oui, avec **Ouvrir dans Excel**. Gardez les repères entre doubles accolades : l'appli les remplace par les valeurs. Si vous enregistrez ensuite depuis l'écran Personnaliser, l'appli vous demande votre accord et garde une copie de votre version."
       }
     ]
   },

@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import subprocess
@@ -269,10 +270,29 @@ def test_settings_screen(launch, tmp_path, monkeypatch):
     assert api.open_template()["result"] is None
     assert opened[-1] == ["/usr/bin/open", str(tmp_path / "root" / "modele-timesheet.xlsx")]
     view = json.loads(json.dumps(api.settings()["result"]))
-    assert view["files"] == ["journal-2026.csv", "dossiers.json", "tags.json"]
+    assert view["files"] == ["journal-2026.csv", "dossiers.json", "tags.json", "timesheet.json"]
     assert (view["tags"], view["has_template"], view["warnings"]) == ([["DÉVELOPPEMENT", 1]], True, [])
     assert api.set_theme("auto")["state"]["theme"] == "auto"
     assert api.set_theme("other")["state"]["theme"] == "auto"
+
+
+def test_customize_screen(launch, tmp_path):
+    api = launch()
+    view = json.loads(json.dumps(api.template_layout()["result"]))
+    assert (view["options"]["total_label"], view["logo"], view["foreign"]) == ("TOTAL", False, False)
+    assert api.save_template({"logo": True}, "data:image/png;base64,???")["error"]["code"] == "logo_invalid"
+    dot = base64.b64encode((PACKAGE / "ui" / "icon.png").read_bytes()).decode()
+    assert api.save_template({"logo": True, "title": "Relevé"}, "data:image/png;base64," + dot)["result"] is None
+    view = launch().template_layout()["result"]
+    assert view["options"]["title"] == "Relevé" and view["logo"].startswith("data:image/png;base64,iVBOR")
+    template = tmp_path / "root" / "modele-timesheet.xlsx"
+    template.write_bytes(b"changed in Excel")
+    assert api.template_layout()["result"]["foreign"]
+    kept = "modele-timesheet-2026-12-21.xlsx"
+    assert api.save_template({})["error"] == {"code": "template_foreign", "params": {"file": kept}}
+    assert template.read_bytes() == b"changed in Excel"
+    assert api.save_template({}, None, True)["result"] == kept
+    assert (tmp_path / "root" / kept).read_bytes() == b"changed in Excel"
 
 
 def test_total_in_days(launch, tmp_path):

@@ -10,7 +10,8 @@ from opentkeeper.core.journal import Journal
 from opentkeeper.core.registry import Dossiers, Tags
 from opentkeeper.core.text import CoreError
 from opentkeeper.core.timer import Timer
-from opentkeeper.core.timesheet import TEMPLATE_NAME, create_default_template
+from opentkeeper.core.layout import Layout
+from opentkeeper.core.timesheet import TEMPLATE_NAME
 from test_timesheet import LABELS
 
 D = date
@@ -26,7 +27,7 @@ def billing(tmp_path):
     dossiers.create("A", "B", D(2026, 11, 1))
     journal, tags = Journal(tmp_path), Tags(tmp_path)
     tags.assign("DEV", "DÉVELOPPEMENT", D(2026, 11, 1))
-    create_default_template(tmp_path, LABELS)
+    Layout(tmp_path).create(LABELS)
     return Billing(tmp_path, journal, dossiers, tags, Timer(journal, dossiers))
 
 
@@ -71,7 +72,7 @@ def test_close_with_a_running_timer(billing):
     assert billing.journal.read() == before
     path = billing.close("A", "B", now)
     assert path.name == "2026-12-10_2026-12-21.xlsx"
-    assert load_workbook(path).active["C14"].value == 3
+    assert load_workbook(path).active["C15"].value == 3
     assert billing.timer.tracks == [] and not any(s.is_open for s in billing.journal.read().slices)
     entry = billing.dossiers.get("A", "B")
     assert (entry["etat"], entry["cloture_le"], len(entry["timesheets"])) == ("cloture", "2026-12-21", 1)

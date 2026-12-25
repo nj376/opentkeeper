@@ -4,6 +4,7 @@ pywebview exposes the public methods to JavaScript, hence the underscores
 everywhere else. Each method answers {"state": ...} or {"error": ...}.
 """
 
+import base64
 import functools
 import json
 import logging
@@ -19,11 +20,12 @@ from .core.activity import DAY_STEPS, WEEK_STEPS, activity, level
 from .core.billing import Billing, forgotten, month
 from .core.files import conflicted_copies
 from .core.journal import Journal, Line, manual_period
+from .core.layout import FONTS, Layout, defaults
 from .core.registry import ACTIVE, Dossiers, Tags
 from .core.text import CoreError, normalize
 from .core.timer import Timer
 from .core.timesheet import (
-    TEMPLATE_NAME, create_default_template, sheet_path, template_warnings,
+    TEMPLATE_NAME, sheet_path, template_warnings,
 )
 
 log = logging.getLogger(__name__)
@@ -96,6 +98,7 @@ class Api:
         self._root, self._journal, self._dossiers, self._timer = root, journal, dossiers, timer
         self._editor = editing.Editor(journal, dossiers, timer)
         self._tags = Tags(root)
+        self._layout = Layout(root)
         self._billing = Billing(root, journal, dossiers, self._tags, timer)
         self._last_sheet = None
 
@@ -169,7 +172,7 @@ class Api:
     @_query
     def settings(self):
         names = sorted(p.name for p in self._root.glob("journal-[0-9][0-9][0-9][0-9].csv"))
-        names += [n for n in ("dossiers.json", "tags.json") if (self._root / n).exists()]
+        names += [n for n in ("dossiers.json", "tags.json", "timesheet.json") if (self._root / n).exists()]
         return {
             "files": names, "tags": list(self._tags.all().items()),
             "template": TEMPLATE_NAME, "has_template": (self._root / TEMPLATE_NAME).exists(),
@@ -188,6 +191,29 @@ class Api:
             if subprocess.run(["/usr/bin/open", *command], capture_output=True).returncode == 0:
                 return
         raise CoreError("open_failed", path=path)
+
+    @_query
+    def template_layout(self):
+        """The choices of the "Customize" screen."""
+        options, logo = self._layout.options(self._labels()), self._layout.logo()
+        return {
+            "options": options, "fonts": FONTS, "foreign": self._layout.is_foreign(),
+            "logo": options["logo"] and logo
+            and "data:image/png;base64," + base64.b64encode(logo).decode(),
+        }
+
+    @_query
+    def default_layout(self):
+        return defaults(self._labels())
+
+    @_exposed
+    def save_template(self, options, logo=None, replace=False):
+        """`logo` is a new image, as a data URL. Return the name of the copy kept, if any."""
+        try:
+            image = base64.b64decode(logo.partition(",")[2], validate=True) if logo else None
+        except ValueError as error:
+            raise CoreError("logo_invalid") from error
+        return self._layout.save(options, image, self._labels(), self._now().date(), replace)
 
     @_exposed
     def create_dossier(self, client, dossier):
@@ -494,9 +520,11 @@ class Api:
             # A missing template is created on the way; a damaged one is not.
             return [] if error.code == "template_missing" else [error.code]
 
+    def _labels(self):
+        return json.loads((I18N / f"{self._config['language']}.json").read_text("utf-8"))
+
     def _ensure_template(self):
-        labels = json.loads((I18N / f"{self._config['language']}.json").read_text("utf-8"))
-        return create_default_template(self._root, labels)
+        return self._layout.create(self._labels())
 
     def _sheet_name(self, path):
         return str(path.relative_to(self._root.parent))

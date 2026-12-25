@@ -1,7 +1,7 @@
 import io
 import json
 import zipfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -10,14 +10,15 @@ from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
 from openpyxl.drawing.image import Image
 from openpyxl.formatting.rule import CellIsRule
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
 from PIL import Image as Picture
 
 import opentkeeper
 from opentkeeper.core.journal import Journal
+from opentkeeper.core.layout import Layout
 from opentkeeper.core.text import CoreError
 from opentkeeper.core.timesheet import (
-    TEMPLATE_NAME, create_default_template, generate, sheet_path, template_warnings,
+    TEMPLATE_NAME, generate, sheet_path, template_warnings,
 )
 from opentkeeper.core.totals import Sheet, build_sheet
 
@@ -82,8 +83,8 @@ def plain_template(root, change=lambda ws: None):
 
 def test_default_template(examples):
     """The layout asked for: a block per day, a line per tag, the day total aside."""
-    assert create_default_template(examples, LABELS)
-    assert not create_default_template(examples, LABELS)
+    assert Layout(examples).create(LABELS)
+    assert not Layout(examples).create(LABELS)
     assert template_warnings(examples) == []
     ws = make(examples, Sheet({
         date(2026, 12, 21): {"ANALYSE": 1, "RÉUNION": 60},
@@ -93,6 +94,7 @@ def test_default_template(examples):
         "Feuille de temps", "DUPONT", "REFONTE SITE", "Du 01/12/2026 au 31/12/2026",
     ]
     assert lines(ws, 6) == [
+        ("Travail", "Durée", "Total"),
         (date(2026, 12, 21), None, None),
         ("ANALYSE", 1, None),
         ("RÉUNION", 60, None),
@@ -106,14 +108,14 @@ def test_default_template(examples):
         ("TOTAL", None, 291),
         ("FACTURÉ", None, 5),
     ]
-    assert (ws["B7"].number_format, ws["C17"].number_format) == ("hh:mm", '00":00"')
-    assert [ws.row_dimensions[r].height for r in (6, 8, 10, 13, 14, 17)] == [24, 19, 24, 19, 21, 30]
-    assert ws["A13"].alignment.indent == 2
+    assert (ws["B8"].number_format, ws["C18"].number_format) == ("hh:mm", '00":00"')
+    assert [ws.row_dimensions[r].height for r in (7, 9, 11, 14, 15, 18)] == [24, 19, 24, 19, 21, 30]
+    assert ws["A14"].alignment.indent == 2
 
 
 def test_figures_of_december(examples):
-    create_default_template(examples, LABELS)
-    shown = lines(make(examples), 6)
+    Layout(examples).create(LABELS)
+    shown = lines(make(examples), 7)
     assert shown[:4] == [
         (date(2026, 12, 1), None, None), ("DÉVELOPPEMENT", 200, None), ("RÉUNION", 60, None), (None, None, 260),
     ]
@@ -121,11 +123,11 @@ def test_figures_of_december(examples):
 
 
 def test_many_tags(examples):
-    create_default_template(examples, LABELS)
+    Layout(examples).create(LABELS)
     tags = {f"TAG {n:02d}": 10 for n in range(30)}
     ws = make(examples, Sheet({FIRST: tags, LAST: tags}, (), ()))
     assert ws.max_column == 3
-    assert [r[0] for r in lines(ws, 7)[:30]] == list(tags)
+    assert [r[0] for r in lines(ws, 8)[:30]] == list(tags)
     assert lines(ws)[-2:] == [("TOTAL", None, 600), ("FACTURÉ", None, 10)]
 
 
@@ -187,6 +189,9 @@ def test_logo(examples, anchor, expected):
     with zipfile.ZipFile(path) as package:
         [name] = [n for n in package.namelist() if n.startswith("xl/media/")]
         assert package.read(name) == buffer.getvalue()
+        drawing = package.read("xl/drawings/drawing1.xml").decode()
+    # Without its size, macOS Quick Look would not show it.
+    assert f'<a:ext cx="{90 * 9525}" cy="{30 * 9525}"' in drawing.replace(" />", "/>")
     ws = load_workbook(path).active
     [image] = ws._images
     assert (image.anchor._from.row, image.anchor._from.col) == expected
@@ -200,6 +205,38 @@ def test_one_tag_one_day(examples):
     assert (hm(ws["B6"]), hm(ws["C7"]), hm(ws["C8"])) == (1700, 1700, 1700)
     assert (ws["C9"].value, ws["C9"].number_format) == (29, '0" h"')
     assert ws.dimensions == "A1:C11"
+
+
+def test_actions_and_summary(examples):
+    """A row per action under each tag, and one per tag below the days."""
+    logo = io.BytesIO()
+    Picture.new("RGB", (40, 40)).save(logo, "PNG")
+
+    def change(ws):
+        ws.insert_rows(7)
+        ws["A7"], ws["B7"] = "{{action}}", "{{duree_action}}"
+        ws["A11"], ws["C11"] = "{{recap_tag}}", "{{recap_duree}}"
+        ws["B6"].number_format = "0.00"
+        ws["A7"].alignment = Alignment(wrap_text=True)
+        ws.row_dimensions[7].height = 15
+        ws.merge_cells("A11:B11")
+        ws.add_image(Image(logo), "A12")
+
+    plain_template(examples, change)
+    long_label = "UNE ACTION AU LIBELLÉ VRAIMENT TROP LONG POUR TENIR SUR UNE LIGNE"
+    ws = make(examples, Sheet(
+        {FIRST: {"A": 3, "B": 4}, LAST: {"A": 90}}, (), (),
+        details={(FIRST, "A"): {"X": 1, "Y": 2}, (FIRST, "B"): {long_label: 4}, (LAST, "A"): {"X": 90}},
+    ))
+    shown = [tuple(c.value for c in row) for row in ws.iter_rows(min_row=5)]
+    assert [r[0] for r in shown] == [
+        datetime(2026, 12, 1), "A", "X", "Y", "B", long_label, None,
+        datetime(2026, 12, 31), "A", "X", None, "Total", "Facturé", "A", "B", "Merci"]
+    assert (ws["B13"].value, ws["B13"].number_format) == (1.5, "0.00")
+    assert [hm(ws[r]) for r in ("B7", "B8", "B10", "B14", "C18", "C19")] == [1, 2, 4, 90, 93, 4]
+    assert {str(r) for r in ws.merged_cells.ranges} == {"A18:B18", "A19:B19"}
+    assert ws.row_dimensions[7].height == 15 < ws.row_dimensions[10].height
+    assert ws._images[0].anchor._from.row == 19
 
 
 def test_text_around_markers(examples):
@@ -222,6 +259,11 @@ def test_text_around_markers(examples):
     ({"B7": "{{total_facture}}"}, "template_marker_position"),
     ({"C6": "{{total_jour}}"}, "template_marker_position"),
     ({"A1": "{{total_jour}}"}, "template_marker_position"),
+    ({"A1": "{{action}}"}, "template_marker_position"),
+    ({"B7": "{{duree_action}}"}, "template_marker_position"),
+    ({"A2": "{{recap_tag}}"}, "template_marker_position"),
+    ({"A10": "{{recap_tag}}", "A11": "{{recap_duree}}"}, "template_marker_position"),
+    ({"A10": "{{recap_tag}}", "B10": "{{recap_tag}}"}, "template_marker_count"),
     ({"A10": "=C8*50"}, "template_formula"),
     ({"A10": "=SUM(A:A)"}, "template_formula"),
     # Templates of the former layout, with one column per tag.
@@ -266,7 +308,7 @@ def test_refusals_before_writing(examples):
     assert code(examples) == "template_invalid"
     create = examples / TEMPLATE_NAME
     create.unlink()
-    create_default_template(examples, LABELS)
+    Layout(examples).create(LABELS)
     assert code(examples, december(examples, {"DEV": "X"})) == "actions_without_tag"
     assert code(examples, Sheet({}, (), ())) == "timesheet_empty"
     make(examples)

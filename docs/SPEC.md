@@ -47,6 +47,8 @@ OpenTKeeper/
 ├── dossiers.json             clients et dossiers, état actif ou clôturé, date de dernière time sheet
 ├── tags.json                 liste des tags et associations action → tag
 ├── modele-timesheet.xlsx     modèle Excel unique, modifiable par l'utilisateur
+├── timesheet.json            choix faits dans l'écran « Personnaliser la time sheet »
+├── logo-timesheet.png        logo choisi dans cet écran
 └── 2026/
     └── DUPONT/
         └── REFONTE SITE/
@@ -166,10 +168,24 @@ Les durées sont écrites comme de vraies durées Excel (fraction de jour, forma
 ### 6.3 Modèle Excel
 
 - Un seul modèle, `modele-timesheet.xlsx`, à la racine. S'il est absent, l'appli en crée un par défaut, sobre, et le signale.
-- L'utilisateur le modifie dans Excel (logo, couleurs, polices, mise en page). L'appli le remplit avec **openpyxl** en conservant sa mise en forme.
+- L'écran « Personnaliser la time sheet » (6.4) le fabrique. L'utilisateur peut aussi le modifier dans Excel (logo, couleurs, polices, mise en page). L'appli le remplit avec **openpyxl** en conservant sa mise en forme.
 - Repères à remplacer dans les cellules : `{{client}}`, `{{dossier}}`, `{{periode_debut}}`, `{{periode_fin}}`, `{{total_reel}}`, `{{total_facture}}`.
+- Repères facultatifs : `{{action}}` et `{{duree_action}}`, sur la ligne qui suit `{{tag}}`, recopiée pour chaque action du tag ; `{{recap_tag}}` et `{{recap_duree}}`, sous le bloc jour, sur une ligne recopiée pour chaque tag de la période.
+- Une durée dont la cellule a un format décimal (`0.00`) est écrite en heures (7,50), sinon comme une durée Excel (07:30).
 - Le tableau est défini par un **bloc jour**, de la ligne de `{{jour}}` à celle de `{{total_jour}}`, recopié pour chaque jour travaillé. Dans ce bloc, la ligne de `{{tag}}` et `{{duree}}` est recopiée pour chaque tag du jour. La mise en forme suit.
 - **Point à vérifier en premier** : qu'openpyxl conserve bien le logo (image) du modèle à l'ouverture et à l'enregistrement. Si ce n'est pas fiable, propose une alternative avant d'aller plus loin.
+
+### 6.4 Personnaliser la time sheet
+
+Un écran ouvert depuis Time sheets et depuis Réglages, avec les réglages à gauche et un aperçu à droite, sur des données d'exemple, mis à jour à chaque changement. Un seul modèle, commun à tous les clients.
+
+- **Identité** : logo (PNG ou JPEG, en haut à droite), coordonnées, couleur d'accent (filet du titre et ligne du total facturé), police.
+- **Textes** : titre, libellés du temps réel et du temps facturé, mention de bas de page, zone de signature.
+- **Contenu** : détail des actions sous chaque tag (désactivé au départ, car le client voit alors les libellés), total par jour, récapitulatif par tag, total réel, total facturé.
+- **Format** : dates courtes ou en toutes lettres, durées en heures et minutes ou en heures décimales. L'arrondi ne change pas.
+- Rien n'est écrit avant « Enregistrer ». L'appli écrit alors `modele-timesheet.xlsx`, puis `timesheet.json`, qui garde les choix et l'empreinte du modèle.
+- Si le modèle présent ne vient pas de cet écran, ou a été modifié dans Excel, l'appli demande l'accord de l'utilisateur et garde une copie datée (`modele-timesheet-AAAA-MM-JJ.xlsx`) avant de le remplacer.
+- Les time sheets déjà générées ne changent pas.
 
 ## 7. Interface
 
@@ -214,8 +230,8 @@ Interface bilingue **français et anglais** dès la V1, choix dans les Réglages
 2. **Chrono resté ouvert** : voir 4.1.
 3. **Dossiers** : actifs groupés par client avec leur cumul, onglet « Clôturés », création, clôture avec confirmation détaillée.
 4. **Journal** : tranches filtrables par dossier et par période, lignes illisibles signalées, panneau de correction et d'ajout.
-5. **Time sheets** : dossier, période, rangement des actions sous des tags, aperçu des totaux, chemin du fichier produit, bouton Générer.
-6. **Réglages** : dossier racine, langue, thème, durée d'une journée en heures (8 par défaut, propre à chaque Mac), liste des tags, ouverture du modèle Excel, vérification des mises à jour.
+5. **Time sheets** : dossier, période, rangement des actions sous des tags, aperçu des totaux, chemin du fichier produit, bouton Générer. Un bouton ouvre « Personnaliser la time sheet » (6.4).
+6. **Réglages** : dossier racine, langue, thème, durée d'une journée en heures (8 par défaut, propre à chaque Mac), liste des tags, personnalisation et ouverture du modèle Excel, vérification des mises à jour.
 7. **Mode mini** : petite fenêtre (360 px de large environ) que l'on garde ouverte en permanence, avec option « toujours au premier plan ». Contenu : dossier, action, Start/Pause et Stop, temps depuis Start, total du jour, total du mois, tâche en parallèle et bouton pour en lancer une. Un bouton ouvre la fenêtre complète. L'appli mémorise le dernier mode utilisé.
 8. **À propos** : gabarit commun des applis U-CIE Labs (icône, « U-CIE LABS », nom avec point rouge, pastilles version, « Licence MIT », « Vos données restent dans votre dossier OpenTKeeper », © 2026 Philippe Buschini · www.buschini.com, crédits et licences, « fourni « tel quel », sans garantie »).
 9. **Activité** (entre Journal et Time sheets dans le menu) : la charge de travail d'une année, voir 7.5.
