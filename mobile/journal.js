@@ -131,13 +131,28 @@ export function parseDossiers(data) {
 export const minutesOf = (pieces) =>
   pieces.reduce((sum, piece) => sum + minuteOf(piece.end) - minuteOf(piece.start), 0);
 
-// Minutes of a slice on one day; an open one runs until `now`. Overlaps count in full.
-export function minutesOn(slice, day, now) {
+// Pieces of a slice in a period, a day "2026-12-21" or a month "2026-12", nothing after today.
+// An open slice runs until `now`.
+export function piecesOn(slice, period, now) {
   const start = `${slice.day}T${slice.start}`;
   const end = slice.end ? `${slice.day}T${slice.end}` : now > start ? now : start;
-  return minutesOf(splitAtMidnight(start, end).filter((piece) => piece.day === day));
+  return splitAtMidnight(start, end).filter((piece) => piece.day.startsWith(period) && piece.day <= dayOf(now));
 }
-export const totalOn = (slices, day, now) => slices.reduce((sum, s) => sum + minutesOn(s, day, now), 0);
+// Overlaps count in full.
+export const totalOn = (slices, period, now) =>
+  slices.reduce((sum, s) => sum + minutesOf(piecesOn(s, period, now)), 0);
+
+// The day strip: four hours to label and the place of each piece, in %. From 8 to 20, wider if needed.
+export function dayStrip(pieces) {
+  let from = Math.min(8, ...pieces.map((p) => Math.floor(minuteOf(p.start) / 60)));
+  let to = Math.max(20, ...pieces.map((p) => Math.ceil(minuteOf(p.end) / 60)));
+  while ((to - from) % 3) if (to < 24) to += 1; else from -= 1;
+  const place = (minutes) => (minutes / 60 / (to - from)) * 100;
+  return {
+    hours: [0, 1, 2, 3].map((n) => from + (n * (to - from)) / 3),
+    blocks: pieces.map((p) => ({ left: place(minuteOf(p.start) - from * 60), width: place(minuteOf(p.end) - minuteOf(p.start)) })),
+  };
+}
 
 // Labels already used on a project, latest first.
 export function recentActions(slices, client, dossier) {

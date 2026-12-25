@@ -130,13 +130,26 @@ def test_same_totals_and_recent_actions(tmp_path):
     expected = [
         [totals.total(slices, now, date.fromisoformat(d), date.fromisoformat(d)) for d in days],
         totals.recent_actions(slices, "DUPONT", "REFONTE SITE"),
+        [totals.total(slices, now, date(2026, m, 1), min(date(2026, m, 30), now.date())) for m in (11, 12)],
     ]
     assert run(tmp_path, """
         const slices = Object.keys(input.files).sort().flatMap((n) => J.parse(input.files[n]).slices);
         return [input.days.map((d) => J.totalOn(slices, d, "2026-12-23T08:15")),
-          J.recentActions(slices, "DUPONT", "REFONTE SITE")];
+          J.recentActions(slices, "DUPONT", "REFONTE SITE"),
+          ["2026-11", "2026-12"].map((m) => J.totalOn(slices, m, "2026-12-23T08:15"))];
         """, {"files": binary(files), "days": days}) == expected
-    assert expected[0][3] == 23 * 60 + 59
+    assert expected[0][3] == 23 * 60 + 59 and expected[2][1]
+
+
+def test_day_strip(tmp_path):
+    days = [[], [("10:00", "14:00")], [("06:30", "07:00")], [("09:00", "23:59")], [("00:00", "23:59")]]
+    empty, usual, early, late, full = run(tmp_path, """
+        return input.map((day) => J.dayStrip(day.map(([start, end]) => ({ start, end }))));""", days)
+    assert empty == {"hours": [8, 12, 16, 20], "blocks": []}
+    assert usual["blocks"][0] == {"left": pytest.approx(100 / 6), "width": pytest.approx(100 / 3)}
+    assert early["hours"] == [6, 11, 16, 21]
+    assert late["hours"] == [6, 12, 18, 24]
+    assert full["hours"] == [0, 8, 16, 24] and full["blocks"][0]["left"] == 0
 
 
 LABELS = [" réunion ", "re\u0301union", "", " \u00a0", "a;b", "a\nb", "a\u2028b", "straße", "\ufeffx"]

@@ -23,6 +23,8 @@ const t = (key, params = {}) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (all, 
 const two = (n) => String(n).padStart(2, "0");
 const long = (minutes) => `${Math.floor(minutes / 60)}\u00a0h\u00a0${two(minutes % 60)}`;
 const clock = (s) => `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const date = (day, parts) => new Intl.DateTimeFormat(language, parts).format(new Date(`${day}T12:00`));
 const longDate = (slice) => new Intl.DateTimeFormat(language, {
   weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false,
 }).format(new Date(`${slice.day}T${slice.start}`));
@@ -114,19 +116,26 @@ function render() {
   $("empty").hidden = !view || open.length > 0 || active.length > 0;
   if (view) $("empty").textContent = t(view.found ? "empty.none" : "empty.missing");
   fillForm(active);
-  $("offline").hidden = !offline;
+  const running = document.querySelectorAll(".running");
+  for (const el of document.querySelectorAll(".running .note")) el.hidden = !offline;
+  $("offline").hidden = !offline || running.length > 0; // a running timer carries the note itself
   $("offline-text").textContent = t(open.length ? "offline.running" : "offline.idle");
 
   const done = (view?.slices ?? []).filter((s) => s.end && s.day === today)
     .sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : b.number - a.number));
-  draw("slices", [Boolean(view), done, open.length, active], () => !view ? [] : !done.length
-    ? [h("p", { class: "muted" }, t("today.none"))]
-    : [h("div", { class: "list" }, ...done.map((s) => h("div", { class: "row" },
-      h("div", {}, h("b", {}, s.action), nameOf(s), h("br"), t("today.times", s)),
-      h("span", { class: "length" }, long(journal.minutesOn(s, today, now))),
+  $("day").hidden = !view;
+  $("date").textContent = capital(date(today, { weekday: "long", day: "numeric", month: "long" }));
+  // The figures wait until a forgotten timer is settled: they would count the whole night.
+  const settled = running.length === open.length;
+  $("figures").hidden = !settled;
+  $("none").hidden = settled || done.length > 0;
+  draw("slices", [done, open.length, active], () => done.map((s) => h("li", { class: "row" },
+      h("span", { class: "times" }, s.start, h("br"), s.end),
+      h("div", {}, h("b", {}, s.action), nameOf(s)),
+      h("span", { class: "length" }, long(journal.minutesOf(journal.piecesOn(s, today, now)))),
       open.length || !isActive(s) ? null : h("button", {
         type: "button", "data-write": true, "aria-label": t("today.again", s), onclick: () => start(s.client, s.dossier, s.action),
-      }, icon("play")))))]);
+      }, icon("play")))));
   $("bad").hidden = !view?.bad.length;
   if (view?.bad.length) $("bad").textContent = t(view.bad.length > 1 ? "bad.many" : "bad.one", { count: view.bad.length });
   for (const button of document.querySelectorAll("[data-write], #start")) button.disabled = busy || offline || !view;
@@ -137,19 +146,46 @@ function render() {
 function tick() {
   if (!view) return;
   const now = journal.moment(new Date());
-  $("total").textContent = long(journal.totalOn(view.slices, now.slice(0, 10), now));
+  figures(now, now.slice(0, 10));
   for (const el of document.querySelectorAll("[data-clock]")) {
     const slice = view.slices.find((s) => !s.end && keyOf(s) === el.dataset.clock);
-    if (slice) el.textContent = clock(elapsed(slice));
+    if (!slice) continue;
+    el.textContent = clock(elapsed(slice));
+    el.classList.toggle("long", el.textContent.length > 8); // 100 hours and more
   }
 }
 
-const heading = (s) => h("div", {}, h("p", { class: "muted" }, nameOf(s)), h("p", { class: "name" }, s.action));
+function figures(now, today) {
+  const month = today.slice(0, 7);
+  const shown = view.slices.map((s) => ({ live: !s.end, pieces: journal.piecesOn(s, today, now) })).filter((s) => s.pieces.length);
+  const count = shown.filter((s) => !s.live).length;
+  const live = shown.filter((s) => s.live).flatMap((s) => s.pieces);
+  const { hours, blocks } = journal.dayStrip(shown.flatMap((s) => s.pieces));
+  const stat = (label, minutes, detail) =>
+    h("div", {}, h("h3", { class: "label" }, label), h("b", {}, long(minutes)), h("span", {}, detail));
+  draw("stats", [now, view.slices], () => [
+    stat(t("today.title"), journal.totalOn(view.slices, today, now), live.length
+      ? t("today.running", { time: long(journal.minutesOf(live)) })
+      : t(count > 1 ? "today.many" : count ? "today.one" : "today.zero", { count })),
+    stat(date(today, { month: "long" }), journal.totalOn(view.slices, month, now), t("month.all")),
+  ]);
+  draw("strip", [shown, hours], () => blocks.map((block, n) => {
+    const el = h("i", { class: shown[n].live && "live" });
+    el.style.left = `${block.left}%`; // the page rules refuse style attributes
+    el.style.width = `${block.width}%`;
+    return el;
+  }));
+  $("strip").setAttribute("aria-label", t("today.strip", { from: hours[0], to: hours[3] }));
+  draw("hours", hours, () => hours.map((hour) => h("span", {}, `${hour}\u00a0h`)));
+}
+
+const heading = (s) => h("div", {}, h("p", { class: "name" }, s.action), h("p", { class: "project" }, nameOf(s)));
 
 function runningCard(s, today) {
-  return h("section", { class: "card" }, heading(s),
-    h("div", {}, h("div", { class: "clock", "data-clock": keyOf(s), role: "timer" }),
-      h("p", { class: "since" }, s.day === today ? t("timer.since", { time: s.start }) : t("timer.since_day", { date: longDate(s) }))),
+  return h("section", { class: "card running" },
+    h("p", { class: "since" }, s.day === today ? t("timer.since", { time: s.start }) : t("timer.since_day", { date: longDate(s) })),
+    h("div", { class: "clock", "data-clock": keyOf(s), role: "timer" }), heading(s),
+    h("p", { class: "note", hidden: true }, icon("cloud-off"), t("offline.running")),
     h("button", { type: "button", class: "big", "data-write": true, "aria-label": t("timer.stop_label", s), onclick: () => stop(s) },
       icon("stop"), t("timer.stop")));
 }
@@ -157,24 +193,26 @@ function runningCard(s, today) {
 function leftCard(s, today) {
   const day = h("input", { type: "date", value: s.day, min: s.day, max: today });
   const time = h("input", { type: "time" });
-  const duration = h("p", { class: "callout", role: "status", hidden: true });
+  const length = h("b");
+  const duration = h("p", { class: "duration", role: "status", hidden: true }, t("left.duration"), length);
   const submit = h("button", { type: "submit", class: "big", "data-write": true }, t("left.close"));
   const end = () => (day.value && time.value ? `${day.value}T${time.value.slice(0, 5)}` : null);
   const preview = () => {
     const from = `${s.day}T${s.start}`;
     const valid = end() && end() >= from && end() <= journal.moment(new Date());
     duration.hidden = !valid;
-    if (valid) duration.textContent = t("left.duration", { time: long(journal.minutesOf(journal.splitAtMidnight(from, end()))) });
+    if (valid) length.textContent = long(journal.minutesOf(journal.splitAtMidnight(from, end())));
     submit.textContent = valid ? t("left.close_at", { time: time.value.slice(0, 5) }) : t("left.close");
   };
   const minutes = Math.floor(elapsed(s) / 60);
-  return h("form", { class: "card", novalidate: true, oninput: preview, onsubmit: (event) => {
+  return h("form", { class: "card left", novalidate: true, oninput: preview, onsubmit: (event) => {
     event.preventDefault();
     if (end()) stop(s, end());
     else sayError({ code: "end_required" });
   } },
-  h("h2", {}, t("left.title")), heading(s),
-  h("p", { class: "muted" }, t("left.since", { date: longDate(s), time: long(minutes) })),
+  h("div", { class: "alert" }, h("span", { class: "tile" }, icon("clock")),
+    h("div", {}, h("h2", {}, t("left.title")), h("p", {}, t("left.since", { date: longDate(s), time: long(minutes) })))),
+  heading(s),
   h("div", { class: "fields" }, h("label", {}, t("field.end_day"), day), h("label", {}, t("field.end_time"), time)),
   duration, submit,
   h("button", { type: "button", class: "big second", onclick: () => {

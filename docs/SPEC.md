@@ -291,9 +291,11 @@ Une page web, dans `mobile/`, que l'on ajoute à l'écran d'accueil de l'iPhone.
 - **Au changement d'année**, la fin est écrite dans le nouveau journal avant de fermer la ligne de l'ancien : une coupure de réseau laisse un doublon visible plutôt qu'une perte de temps.
 - **Sans réseau** : la page s'ouvre quand même et montre la dernière lecture, gardée dans le téléphone jusqu'à la déconnexion. Le chrono affiché continue, mais on ne peut ni lancer ni arrêter.
 - **Relecture** : à l'ouverture, après chaque geste, puis toutes les 30 secondes tant que la page est visible.
-- **Total du jour** : même calcul que « aujourd'hui » sur le Mac.
+- **Totaux du jour et du mois** : même calcul que sur le Mac. Ils sont masqués tant qu'un chrono oublié n'est pas réglé.
+- **Frise du jour** : les heures travaillées, de 8 h à 20 h, élargie si une tranche commence plus tôt ou finit plus tard. Le chrono en cours y est en rouge.
+- **Chrono en cours** : un panneau sombre dans les deux thèmes, à l'image de l'icône. Start et Stop occupent la même place.
 - Langue et thème : ceux du téléphone.
 
 ### 11.3 Règles en double
 
-Le téléphone n'exécute pas Python. `mobile/journal.js` reprend donc les seules règles utiles à Start et Stop : lecture du journal, coupure à minuit, écriture d'une ligne, total du jour, libellés. `tests/test_mobile.py` donne les mêmes fichiers aux deux versions et compare les résultats. Toute modification d'une de ces règles dans `core` se fait aussi dans `mobile/journal.js`.
+Le téléphone n'exécute pas Python. `mobile/journal.js` reprend donc les seules règles utiles à Start et Stop : lecture du journal, coupure à minuit, écriture d'une ligne, totaux du jour et du mois, libellés. `tests/test_mobile.py` donne les mêmes fichiers aux deux versions et compare les résultats. Toute modification d'une de ces règles dans `core` se fait aussi dans `mobile/journal.js`.
