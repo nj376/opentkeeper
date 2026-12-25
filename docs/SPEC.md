@@ -17,9 +17,9 @@ Documents liés :
 - **Des fichiers texte, pas de base de données.** Toutes les données vivent dans des fichiers lisibles et modifiables à la main (CSV et JSON).
 - **Synchronisation par Dropbox, rien d'autre.** Pas de Git, pas de serveur, pas de compte. Le dossier racine est simplement placé dans la Dropbox de l'utilisateur.
 - **Ne jamais perdre une donnée.** L'appli ne supprime jamais une ligne sans confirmation explicite, et n'écrase jamais une modification faite à la main dans un fichier.
-- **Le calcul est séparé de l'interface.** Toute la logique (lecture du journal, totaux, arrondi, génération Excel) vit dans un module `core` sans aucune dépendance à l'interface, testable seul et réutilisable plus tard par une version iPhone.
+- **Le calcul est séparé de l'interface.** Toute la logique (lecture du journal, totaux, arrondi, génération Excel) vit dans un module `core` sans aucune dépendance à l'interface, testable seul. La version téléphone en reprend quelques règles, voir section 11.
 
-Hors périmètre de la V1 : version iPhone, renommage d'un client ou d'un dossier depuis l'appli, export PDF, travail simultané sur deux Mac.
+Hors périmètre de la V1 : renommage d'un client ou d'un dossier depuis l'appli, export PDF, travail simultané sur deux Mac.
 
 ## 2. Vocabulaire
 
@@ -269,3 +269,30 @@ La méthode de travail associée à ces jalons est décrite dans `CLAUDE.md`.
 5. **Dossiers et clôture, écran Time sheets.**
 6. **Mode mini, Réglages, À propos.**
 7. **Paquet, vérification des mises à jour, GitHub Actions, README.**
+
+## 11. Version téléphone
+
+Une page web, dans `mobile/`, que l'on ajoute à l'écran d'accueil de l'iPhone. Elle sert à lancer et à arrêter un chrono en déplacement. Tout le reste (corrections, time sheets, clôture, création de dossiers) se fait sur le Mac.
+
+### 11.1 Accès aux données
+
+- HTML, CSS et JavaScript écrits à la main, sans aucun code extérieur. Page publiée par GitHub Pages à l'adresse `opentkeeper-mobile.buschini.com`, réservée à cette page : une autre page servie à la même adresse pourrait lire l'autorisation Dropbox.
+- Le téléphone parle directement à Dropbox, sans serveur. L'app Dropbox est limitée à son propre dossier, et sa clé secrète n'est jamais dans le dépôt.
+- La page lit `dossiers.json` et n'écrit que dans `journal-AAAA.csv`. Elle lit l'année en cours et la précédente.
+- **Écriture sûre** : chaque écriture porte sur la version exacte qui vient d'être lue. Si le fichier a changé entre-temps, Dropbox la refuse, la page relit tout, vérifie de nouveau et recommence, cinq fois au plus.
+- Un Mac hors ligne qui écrit en même temps que le téléphone peut créer une copie en conflit, que l'appli Mac signale déjà.
+
+### 11.2 Comportement
+
+- **Start** : un dossier actif et une action. Refusé si une tranche est déjà ouverte, où que ce soit : les actions en parallèle se lancent sur le Mac.
+- **Stop** : ferme n'importe quelle tranche ouverte, y compris lancée sur un Mac. S'il y en a plusieurs, chacune a son bouton.
+- **Pas de Pause** : on arrête, puis on relance la tranche depuis la liste du jour.
+- **Chrono oublié** : si la tranche ouverte date d'un autre jour, la page propose d'indiquer l'heure de fin réelle, jamais dans le futur, ou de laisser tourner.
+- **Au changement d'année**, la fin est écrite dans le nouveau journal avant de fermer la ligne de l'ancien : une coupure de réseau laisse un doublon visible plutôt qu'une perte de temps.
+- **Sans réseau** : le chrono affiché continue, mais on ne peut ni lancer ni arrêter.
+- **Total du jour** : même calcul que « aujourd'hui » sur le Mac.
+- Langue et thème : ceux du téléphone.
+
+### 11.3 Règles en double
+
+Le téléphone n'exécute pas Python. `mobile/journal.js` reprend donc les seules règles utiles à Start et Stop : lecture du journal, coupure à minuit, écriture d'une ligne, total du jour, libellés. `tests/test_mobile.py` donne les mêmes fichiers aux deux versions et compare les résultats. Toute modification d'une de ces règles dans `core` se fait aussi dans `mobile/journal.js`.
