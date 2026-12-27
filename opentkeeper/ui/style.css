@@ -220,17 +220,23 @@ input[type=radio]:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .settings .row .mono{width:auto;color:inherit;font-weight:600}
 .padded{display:grid;gap:10px;padding:14px 16px}
 .marks{padding:10px 12px;border-radius:10px;background:var(--sidebar);color:var(--muted);font-size:12.5px;line-height:1.7}
-.hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:32px;background:var(--surface2);border-bottom:1px solid var(--border)}
-.hero h1{margin-bottom:10px;font-size:36px;line-height:1.15;letter-spacing:-.02em}
+#about-dialog{width:min(680px,94vw);max-height:92vh;padding:0;overflow:auto}
+.hero{position:relative;display:block;padding:32px 36px 26px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.hero-top{display:flex;align-items:center;gap:20px}
+.hero h2{margin-bottom:10px;font-size:34px;line-height:1.1;letter-spacing:-.02em}
 .hero .dot{width:9px;height:9px}
-.hero .pill{background:var(--surface)}
+.hero .pill{border:1px solid var(--border);background:var(--surface);font-weight:500}
+.hero .pill.strong{color:var(--text);font-weight:600}
+#close-about{position:absolute;top:12px;right:12px}
 .app-icon.large{width:80px;height:80px;border-radius:21px;font-size:42px}
 .app-icon.large::after{right:11px;bottom:11px;width:11px;height:11px}
-.tagline{font:500 22px/1.38 Archivo,sans-serif}
-.values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hero .tagline{margin-top:22px;color:var(--text);font:500 21px/1.4 Archivo,sans-serif;letter-spacing:-.01em;white-space:pre-line}
+#about-intro b{color:var(--text)}
+.about-body{display:grid;gap:16px;padding:22px 36px}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .value-card{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:16px;font-size:14px}
 .value-card .tile{flex:none}
-footer{display:grid;gap:4px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+footer{display:grid;gap:4px;padding:14px 36px 18px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
 a{color:var(--text)}
 
 .update{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 32px;background:var(--brand);color:var(--surface);font-size:13.5px}

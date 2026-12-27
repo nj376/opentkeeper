@@ -152,7 +152,6 @@ function render() {
   if (visible === "design" && design && drawnLanguage !== language) { drawnLanguage = language; drawDesign(); }
   if (visible === "settings") loadSettings();
   if (visible === "help") renderHelp();
-  if (visible === "about") renderAbout();
   nextLeftOpen();
 }
 
@@ -170,6 +169,7 @@ function renderUpdate(main) {
 }
 
 function show(name) {
+  if (name === "about") return openAbout(); // a dialog: the current screen stays behind it
   screen = name;
   if (name === "help") { article = null; $("help-search").value = ""; }
   if (state.mini && name !== "timer") act("set_mini", false);
@@ -1180,12 +1180,13 @@ async function loadSettings() {
 const templateWarnings = (codes) => codes.map((code) => h("div", { class: "callout warn line" },
   t(code.endsWith("_lost") ? `warning.${code}` : `error.${code}`)));
 
-function renderAbout() {
+function openAbout() {
   $("version").textContent = t("about.version", { version: state.version });
   draw("about-intro", null, () => rich(t("about.intro")));
   draw("about-values", null, () => [["folder", "time"], ["journal", "files"], ["lock", "safe"], ["sheet", "excel"]].map(([symbol, key]) =>
     h("div", { class: "value-card" }, h("span", { class: "tile" }, icon(symbol)),
       h("div", {}, h("b", {}, t(`about.${key}`)), h("p", { class: "muted" }, t(`about.${key}_text`))))));
+  $("about-dialog").showModal();
 }
 
 /* --- Events --- */
@@ -1203,7 +1204,9 @@ function bind() {
   $("use-root").addEventListener("click", () => act("use_suggested_root"));
   $("choose-root").addEventListener("click", () => act("choose_root"));
 
-  $("brand").addEventListener("click", () => show("about"));
+  $("brand").addEventListener("click", openAbout);
+  $("close-about").addEventListener("click", () => $("about-dialog").close());
+  $("about-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.target.close(); });
   $("shrink").addEventListener("click", () => act("set_mini", true));
   $("expand").addEventListener("click", () => act("set_mini", false));
   $("pin").addEventListener("click", () => act("set_on_top", !state.on_top));

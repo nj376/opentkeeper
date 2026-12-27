@@ -498,31 +498,6 @@
   <div id="help-view"></div>
 </main>
 
-<main data-screen="about" hidden>
-  <div class="hero">
-    <span class="app-icon large" aria-hidden="true">T</span>
-    <div>
-      <p class="label">U-CIE Labs</p>
-      <h1>OpenTKeeper<i class="dot"></i></h1>
-      <div class="chips">
-        <span class="pill"><b id="version"></b></span>
-        <span class="pill" data-i18n="about.licence"></span>
-        <span class="pill"><svg class="i"><use href="#lock"/></svg><span data-i18n="about.data"></span></span>
-      </div>
-    </div>
-  </div>
-  <div class="content">
-    <p class="tagline" data-i18n="about.tagline"></p>
-    <p class="muted" id="about-intro"></p>
-    <div class="values" id="about-values"></div>
-    <footer>
-      <p>© 2026 Philippe Buschini · <a href="https://www.buschini.com" target="_blank">www.buschini.com</a></p>
-      <p data-i18n="about.credits"></p>
-      <p data-i18n="about.warranty"></p>
-    </footer>
-  </div>
-</main>
-
 <aside id="help-panel" aria-labelledby="help-panel-title" hidden>
   <div class="bar">
     <h2 class="grow" id="help-panel-title" tabindex="-1"></h2>
@@ -531,6 +506,35 @@
   <div id="help-panel-body"></div>
   <button type="button" class="more" id="all-help"><span data-i18n="help.all"></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
 </aside>
+
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <header class="hero">
+    <button type="button" class="tool" id="close-about" data-i18n-label="about.close"><svg class="i" aria-hidden="true"><use href="#cross"/></svg></button>
+    <div class="hero-top">
+      <span class="app-icon large" aria-hidden="true">T</span>
+      <div>
+        <p class="label">U-CIE Labs</p>
+        <h2 id="about-title">OpenTKeeper<i class="dot"></i></h2>
+        <div class="chips">
+          <span class="pill strong" id="version"></span>
+          <span class="pill" data-i18n="about.licence"></span>
+          <span class="pill"><svg class="i" aria-hidden="true"><use href="#lock"/></svg><span data-i18n="about.data"></span></span>
+        </div>
+      </div>
+    </div>
+    <p class="tagline" data-i18n="about.tagline"></p>
+  </header>
+  <div class="about-body">
+    <p class="muted" id="about-intro"></p>
+    <div class="values" id="about-values"></div>
+  </div>
+  <footer>
+    <p>© 2026 Philippe Buschini · <a href="https://www.buschini.com" target="_blank">www.buschini.com</a></p>
+    <p><span data-i18n="about.source"></span> <a href="https://github.com/nj376/opentkeeper" target="_blank">github.com/nj376/opentkeeper</a></p>
+    <p data-i18n="about.credits"></p>
+    <p data-i18n="about.warranty"></p>
+  </footer>
+</dialog>
 
 <dialog id="left-dialog" class="wide" aria-labelledby="left-title">
   <form novalidate id="left-form">
