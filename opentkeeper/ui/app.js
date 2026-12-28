@@ -3,8 +3,8 @@
 const $ = (id) => document.getElementById(id);
 const REFRESH = 10000;
 const SCREENS = [
-  ["timer", "chrono"], ["dossiers", "folder"], ["journal", "journal"],
-  ["activity", "activity-icon"], ["sheets", "sheet"], ["settings", "settings"], ["help", "help"],
+  ["timer", "timer"], ["dossiers", "folder"], ["journal", "list"],
+  ["activity", "grid"], ["sheets", "file"], ["settings", "settings"], ["help", "help"],
   ["about", "about"],
 ];
 let state = null;
@@ -23,11 +23,8 @@ async function loadLanguage(code) {
   texts = await (await fetch(`i18n/${code}.json`)).json();
   help = await (await fetch(`i18n/help.${code}.json`)).json();
   language = code;
-  document.documentElement.lang = code;
-  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
-  for (const el of document.querySelectorAll("[data-i18n-label]")) {
-    el.setAttribute("aria-label", t(el.dataset.i18nLabel));
-  }
+  UCIELab.translate(texts, code);
+  $("about-intro").replaceChildren(...rich(t("about.intro")));
   $("help-search").placeholder = t("help.hint");
   drawn.clear();
 }
@@ -63,7 +60,7 @@ function icon(name) {
   const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
   svg.setAttribute("class", "i");
   svg.setAttribute("aria-hidden", "true");
-  use.setAttribute("href", `#${name}`);
+  use.setAttribute("href", `ucielab/icons.svg#${name}`);
   svg.append(use);
   return svg;
 }
@@ -77,12 +74,8 @@ function draw(id, data, build) {
   $(id).replaceChildren(...build());
 }
 
-let toastTimer;
-function toast(message) {
-  $("toast").textContent = message;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 6000);
-}
+const toast = (message) => UCIELab.toast(message);
+const fail = (error) => UCIELab.toast(errorText(error), { error: true, close: t("about.close") });
 
 /* --- Calls to Python --- */
 
@@ -110,21 +103,24 @@ const query = (method, ...args) => window.pywebview.api[method](...args);
 
 async function act(method, ...args) {
   const error = await call(method, ...args);
-  if (error) toast(errorText(error));
+  if (error) fail(error);
   return !error;
 }
 
 /* --- Rendering --- */
 
 function render() {
-  const dark = state.theme === "dark" ||
-    (state.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  UCIELab.theme(state.theme === "auto" ? system : state.theme);
+  UCIELab.size(state.text_size);
   for (const button of document.querySelectorAll("[data-language]")) {
     button.setAttribute("aria-pressed", button.dataset.language === state.language);
   }
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
     button.setAttribute("aria-pressed", button.dataset.themeChoice === state.theme);
+  }
+  for (const button of document.querySelectorAll("[data-size-choice]")) {
+    button.setAttribute("aria-pressed", button.dataset.sizeChoice === state.text_size);
   }
   const ready = state.root !== null;
   document.body.classList.toggle("mini", state.mini);
@@ -132,6 +128,7 @@ function render() {
   $("welcome").hidden = ready;
   $("storage").hidden = !ready;
   $("brand").disabled = !ready;
+  $("version").textContent = t("about.version", { version: state.version });
   for (const el of document.querySelectorAll("[data-screen]")) {
     el.hidden = !ready || el.dataset.screen !== visible;
   }
@@ -139,8 +136,9 @@ function render() {
   const live = ready && [state.main, ...state.parallel].some((x) => x?.started_at);
   const current = screen === "design" ? "sheets" : screen;
   draw("nav-items", [ready, live, current], () => SCREENS.map(([name, symbol]) =>
-    h("button", { type: "button", disabled: !ready, "aria-current": name === current && "page", onclick: () => show(name) },
-      icon(symbol), t(`nav.${name}`), name === "timer" && live ? h("i", { class: "live" }) : null)));
+    h("button", { type: "button", disabled: !ready, "aria-current": name === current && "page",
+      ...(name === "about" ? { popovertarget: "about" } : { onclick: () => show(name) }) },
+      icon(symbol), t(`nav.${name}`), name === "timer" && live ? h("i", { class: "beat" }) : null)));
   document.body.hidden = false;
   renderHelpPanel(visible);
   if (!ready) return renderWelcome();
@@ -169,7 +167,6 @@ function renderUpdate(main) {
 }
 
 function show(name) {
-  if (name === "about") return openAbout(); // a dialog: the current screen stays behind it
   screen = name;
   if (name === "help") { article = null; $("help-search").value = ""; }
   if (state.mini && name !== "timer") act("set_mini", false);
@@ -209,14 +206,14 @@ function renderTimer() {
 
   $("pin").setAttribute("aria-pressed", state.on_top);
   $("since-start").hidden = !main?.started_at;
-  $("status").className = main?.started_at ? "pill running" : "pill";
+  $("status").className = main?.started_at ? "pill live" : "pill";
   draw("status", [main, state.dossiers.length > 0], () => {
     if (main?.started_at) {
       const time = date(main.started_at, { hour: "2-digit", minute: "2-digit", hour12: false });
-      return [h("i", { class: "live" }), t("timer.running_since", { time })];
+      return [t("timer.running_since", { time })];
     }
     const key = main ? "timer.paused" : state.dossiers.length ? "timer.idle" : "timer.no_dossier";
-    return [h("i", { class: "still" }), t(key)];
+    return [t(key)];
   });
   draw("main-actions", [main?.id, Boolean(main?.started_at), state.dossiers.length > 0], () => {
     if (!state.dossiers.length && !main) {
@@ -237,7 +234,7 @@ function renderTimer() {
 
   const later = state.left_open.filter((s) => s.postponed);
   draw("left-open", later, () => later.map((s) =>
-    h("div", { class: "task warn" }, h("span", { class: "tile" }, icon("chrono")),
+    h("div", { class: "task warn" }, h("span", { class: "tile" }, icon("timer")),
       h("div", { class: "grow" },
         h("div", { class: "label" }, t("left_open.title")),
         h("div", {}, h("b", {}, s.action), ` · ${s.client} · ${s.dossier}, `,
@@ -253,9 +250,9 @@ function renderTimer() {
         h("div", { class: "label" }, t(running ? "parallel.label" : "parallel.paused")),
         h("div", {}, h("b", {}, p.action), h("span", { class: "muted" }, ` · ${p.client} · ${p.dossier}`))),
       h("span", { class: running ? "time" : "time idle", "data-track": p.id }),
-      h("button", { type: "button", class: "btn icon", "aria-label": `${t(running ? "timer.pause" : "timer.resume")} ${p.action}`, onclick: () => act(running ? "pause" : "resume", p.id) },
+      h("button", { type: "button", class: "btn square", "aria-label": `${t(running ? "timer.pause" : "timer.resume")} ${p.action}`, onclick: () => act(running ? "pause" : "resume", p.id) },
         icon(running ? "pause" : "play")),
-      h("button", { type: "button", class: "btn icon", "aria-label": `${t("timer.stop")} ${p.action}`, onclick: () => act("stop", p.id) },
+      h("button", { type: "button", class: "btn square", "aria-label": `${t("timer.stop")} ${p.action}`, onclick: () => act("stop", p.id) },
         icon("stop")));
   }));
   if (!main) $("parallel-form").hidden = true;
@@ -362,7 +359,7 @@ async function loadJournal() {
   const period = $("filter-period").value || state.today.slice(0, 7);
   const { result, error } = await query("journal", dossier, period);
   if (turn !== journalTurn) return;
-  if (error) return toast(errorText(error));
+  if (error) return fail(error);
   view = result;
   $("journal-subtitle").textContent = t("journal.subtitle", { file: view.file, lines: number(view.lines) });
   draw("filter-dossier", view.dossiers, () => [h("option", { value: "null" }, t("journal.all_dossiers")),
@@ -398,7 +395,7 @@ function drawRows() {
       h("td", { class: "mono" }, r.start),
       h("td", { class: r.end ? "mono" : "mono running" }, r.end ?? "…"),
       h("td", { class: r.end ? "right" : "right running" }, r.end ? short(r.minutes) : t("list.running")),
-      h("td", {}, h("button", { type: "button", class: "btn icon", "aria-label": `${t("journal.correct")} ${r.action} ${r.date} ${r.start}`, onclick: () => edit(r) }, icon("pencil"))))));
+      h("td", {}, h("button", { type: "button", class: "btn square", "aria-label": `${t("journal.correct")} ${r.action} ${r.date} ${r.start}`, onclick: () => edit(r) }, icon("pencil"))))));
 }
 
 // Open the panel on a journal row, on an unreadable line, or on a new slice.
@@ -480,7 +477,7 @@ async function loadActivity() {
   const turn = ++activityTurn;
   const { result, error } = await query("activity", scope.year, scope.client, scope.dossier, scope.byClient, scope.day);
   if (turn !== activityTurn) return;
-  if (error) return toast(errorText(error));
+  if (error) return fail(error);
   activity = result;
   drawActivity();
 }
@@ -625,7 +622,7 @@ const isKey = (key, p) => key && key[0] === p.client && key[1] === p.dossier;
 
 async function loadProjects() {
   const { result, error } = await query("projects");
-  if (error) return toast(errorText(error));
+  if (error) return fail(error);
   projects = result;
   drawProjects();
 }
@@ -660,9 +657,9 @@ function projectRow(p) {
       h("div", { class: "grow" }, h("b", {}, p.dossier),
         h("small", {}, [since, ended].filter(Boolean).join(", ")),
         p.note ? h("small", {}, p.note) : null),
-      p.running ? h("span", { class: "pill running" }, h("i", { class: "live" }), t("projects.running")) : null,
+      p.running ? h("span", { class: "pill live" }, t("projects.running")) : null,
       h("span", { class: "total" }, long(p.minutes)),
-      h("button", { type: "button", class: "btn icon", "aria-label": `${t("dossier.edit")} ${p.dossier}`, onclick: () => editNote(p) }, icon("pencil")),
+      h("button", { type: "button", class: "btn square", "aria-label": `${t("dossier.edit")} ${p.dossier}`, onclick: () => editNote(p) }, icon("pencil")),
       ...(p.active
         ? [h("button", { type: "button", class: "btn small", "aria-label": `${t("projects.close")} ${p.dossier}`, onclick: () => askClosing(key) }, t("projects.close"))]
         : [h("button", { type: "button", class: "btn small", "aria-label": `${t("projects.reopen")} ${p.dossier}`, onclick: (event) => submitOnce(event.currentTarget, () => reopenProject(key)) }, t("projects.reopen")),
@@ -794,7 +791,7 @@ function drawSheet() {
   draw("sheet-actions", [sheet.actions, sheet.tags], () => !sheet.actions.length
     ? [h("div", { class: "filing" }, h("small", {}, t("error.timesheet_empty")))]
     : sheet.actions.map((a) => {
-      const select = h("select", { "aria-label": `${t("field.tag")} ${a.action}`, onchange: () => {
+      const select = h("select", { class: "input", "aria-label": `${t("field.tag")} ${a.action}`, onchange: () => {
         if (select.value === "+") askTag(a.action);
         else if (select.value) act("assign_tag", a.action, select.value.slice(1));
       } },
@@ -853,7 +850,7 @@ async function generate(overwrite) {
   const error = await call("generate_sheet", ...sheet.dossier, sheet.first, sheet.last, overwrite);
   $("generate").disabled = false;
   if (error?.code === "timesheet_exists") $("overwrite").hidden = false; // made meanwhile
-  else if (error) toast(errorText(error));
+  else if (error) fail(error);
   else {
     const { path, template_created } = call.result;
     done("sheet-done", t(template_created ? "sheet.done_template" : "sheet.done"), path);
@@ -882,7 +879,7 @@ async function openDesign() {
   const { result, error } = await query("template_layout");
   $("design-body").hidden = Boolean(error);
   $("design-save").disabled = $("design-reset").disabled = Boolean(error);
-  if (error) return toast(errorText(error));
+  if (error) return fail(error);
   keepDesign(result);
 }
 
@@ -917,7 +914,7 @@ function drawDesign() {
   for (const part of document.querySelectorAll("[data-part]")) part.hidden = part.dataset.part !== designSection;
   for (const el of document.querySelectorAll("[data-option]")) {
     const value = design[el.dataset.option];
-    if (el.type === "button") el.setAttribute("aria-checked", value);
+    if (el.type === "checkbox") el.checked = value;
     else if (el.value !== value) el.value = value;
     if (el.dataset.hint) el.placeholder = t(el.dataset.hint);
   }
@@ -1105,7 +1102,7 @@ function helpHome() {
       h("div", { class: "topics" }, ...help.map((topic, i) => h("article", {},
         h("div", { class: "bar" }, h("span", { class: "tile" }, topicIcon(topic)), h("h3", {}, topic.title)),
         ...topic.entries.slice(0, 2).map((e, j) => h("button", { type: "button", class: "question", onclick: () => read([i, j]) }, e.question)),
-        h("button", { type: "button", class: "more", "aria-label": `${topic.title}, ${t("help.answers", { count: topic.entries.length })}`, onclick: () => read([i, 0]) },
+        h("button", { type: "button", class: "link-more", "aria-label": `${topic.title}, ${t("help.answers", { count: topic.entries.length })}`, onclick: () => read([i, 0]) },
           t("help.answers", { count: topic.entries.length }), icon("arrow")))))))];
 }
 
@@ -1116,7 +1113,7 @@ function helpArticle(i, j) {
   const at = all.findIndex(([a, b]) => a === i && b === j);
   return [h("div", { class: "help-article" },
     h("nav", { "aria-label": topic.title },
-      h("button", { type: "button", class: "more", onclick: () => read(null) }, icon("back"), t("help.back")),
+      h("button", { type: "button", class: "link-more", onclick: () => read(null) }, icon("back"), t("help.back")),
       h("p", { class: "label" }, topic.title),
       ...topic.entries.map((other, k) => h("button", { type: "button", class: "question", "aria-current": k === j && "page", onclick: () => read([i, k]) }, other.question))),
     h("article", {}, h("h2", { tabindex: "-1" }, e.question), ...answer(e),
@@ -1159,7 +1156,7 @@ function toggleHelp(open) {
 let hasTemplate = false;
 async function loadSettings() {
   const { result, error } = await query("settings");
-  if (error) return toast(errorText(error));
+  if (error) return fail(error);
   hasTemplate = result.has_template;
   $("root-path").textContent = state.root;
   $("root-files").textContent = [...result.files, ...(hasTemplate ? [t("settings.template_file")] : [])].join(", ")
@@ -1169,7 +1166,7 @@ async function loadSettings() {
   if (document.activeElement !== $("day-hours")) $("day-hours").value = result.day_hours;
   $("template-name").textContent = result.template;
   $("open-template").textContent = t(hasTemplate ? "settings.open_template" : "settings.create_template");
-  $("check-updates").setAttribute("aria-checked", result.check_updates);
+  $("check-updates").checked = result.check_updates;
   $("last-check").textContent = result.last_check
     ? t("settings.last_check", { date: longDate(result.last_check) }) : t("settings.never_checked");
   $("update-status").textContent = state.update ? t("update.available", { version: state.update.version })
@@ -1179,15 +1176,6 @@ async function loadSettings() {
 
 const templateWarnings = (codes) => codes.map((code) => h("div", { class: "callout warn line" },
   t(code.endsWith("_lost") ? `warning.${code}` : `error.${code}`)));
-
-function openAbout() {
-  $("version").textContent = t("about.version", { version: state.version });
-  draw("about-intro", null, () => rich(t("about.intro")));
-  draw("about-values", null, () => [["folder", "time"], ["journal", "files"], ["lock", "safe"], ["sheet", "excel"]].map(([symbol, key]) =>
-    h("div", { class: "value-card" }, h("span", { class: "tile" }, icon(symbol)),
-      h("div", {}, h("b", {}, t(`about.${key}`)), h("p", { class: "muted" }, t(`about.${key}_text`))))));
-  $("about-dialog").showModal();
-}
 
 /* --- Events --- */
 
@@ -1204,9 +1192,6 @@ function bind() {
   $("use-root").addEventListener("click", () => act("use_suggested_root"));
   $("choose-root").addEventListener("click", () => act("choose_root"));
 
-  $("brand").addEventListener("click", openAbout);
-  $("close-about").addEventListener("click", () => $("about-dialog").close());
-  $("about-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.target.close(); });
   $("shrink").addEventListener("click", () => act("set_mini", true));
   $("expand").addEventListener("click", () => act("set_mini", false));
   $("pin").addEventListener("click", () => act("set_on_top", !state.on_top));
@@ -1224,10 +1209,10 @@ function bind() {
   $("hide-update").addEventListener("click", () => act("hide_update"));
   $("copy-command").addEventListener("click", async () => {
     const { error } = await query("copy_update_command");
-    toast(error ? errorText(error) : t("update.copied"));
+    if (error) fail(error);
+    else toast(t("update.copied"));
   });
-  $("check-updates").addEventListener("click", () =>
-    act("set_check_updates", $("check-updates").getAttribute("aria-checked") !== "true"));
+  $("check-updates").addEventListener("change", () => act("set_check_updates", $("check-updates").checked));
   $("day-hours").addEventListener("change", () => act("set_day_hours", $("day-hours").valueAsNumber));
   $("day-hours").addEventListener("blur", loadSettings); // back to the saved value after a refusal
   $("check-now").addEventListener("click", async () => {
@@ -1239,10 +1224,13 @@ function bind() {
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
     button.addEventListener("click", () => act("set_theme", button.dataset.themeChoice));
   }
+  for (const button of document.querySelectorAll("[data-size-choice]")) {
+    button.addEventListener("click", () => act("set_text_size", button.dataset.sizeChoice));
+  }
   for (const button of document.querySelectorAll("[data-open-template]")) {
     button.addEventListener("click", async () => {
       const { error } = await query("open_template");
-      if (error) toast(errorText(error));
+      if (error) fail(error);
       if (screen === "settings") loadSettings();
     });
   }
@@ -1253,7 +1241,7 @@ function bind() {
     button.addEventListener("click", () => { designSection = button.dataset.section; drawDesign(); });
   }
   for (const el of document.querySelectorAll("[data-option]")) {
-    if (el.type === "button") el.addEventListener("click", () => change(el.dataset.option, !design[el.dataset.option]));
+    if (el.type === "checkbox") el.addEventListener("change", () => change(el.dataset.option, el.checked));
     else el.addEventListener("input", () => change(el.dataset.option, el.value));
   }
   $("design-colors").append(...COLORS.map(([, hex]) => {
@@ -1269,7 +1257,7 @@ function bind() {
   $("design-unpick").addEventListener("click", () => { designLogo = null; change("logo", null); });
   $("design-reset").addEventListener("click", async () => {
     const { result, error } = await query("default_layout");
-    if (error) return toast(errorText(error));
+    if (error) return fail(error);
     design = { ...result, logo: null };
     designLogo = null;
     settleDesign();

@@ -131,8 +131,13 @@ class Api:
 
     @_exposed
     def set_theme(self, theme):
-        if theme in ("light", "dark", "auto"):
+        if theme in ("light", "dark", "paper", "auto"):
             self._config.set(theme=theme)
+
+    @_exposed
+    def set_text_size(self, size):
+        if size in ("normal", "large", "larger"):
+            self._config.set(text_size=size)
 
     @_exposed
     def set_mini(self, mini):
@@ -583,6 +588,7 @@ class Api:
             "version": __version__,
             "language": self._config["language"],
             "theme": self._config["theme"],
+            "text_size": self._config["text_size"],
             "root": None,
         }
         if self._root is None:

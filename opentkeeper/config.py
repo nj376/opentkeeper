@@ -7,7 +7,7 @@ from pathlib import Path
 from .core.files import read_bytes, write_bytes
 
 DEFAULTS = {
-    "root": None, "language": "fr", "theme": "light", "paused": [],
+    "root": None, "language": "fr", "theme": "light", "text_size": "normal", "paused": [],
     "check_updates": True, "last_check": None, "latest": None, "hidden_update": None,
     "day_hours": 8,  # hours in a working day, to show a total in days
     "mini": False, "on_top": True,  # on_top only applies to the mini mode

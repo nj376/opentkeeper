@@ -20,4 +20,4 @@ jobs:
       - run: pip install ".[test]"
       - run: pytest -q
       # The installed package, not the checkout: page, fonts and translations included.
-      - run: python -I -c "from opentkeeper.app import UI; assert all((UI / f).exists() for f in ('index.html', 'icon.png', 'fonts/Archivo.ttf', 'i18n/fr.json'))"
+      - run: python -I -c "from opentkeeper.app import UI; assert all((UI / f).exists() for f in ('index.html', 'icon.png', 'ucielab/fonts/archivo.woff2', 'i18n/fr.json'))"

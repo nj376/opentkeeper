@@ -274,6 +274,9 @@ def test_settings_screen(launch, tmp_path, monkeypatch):
     assert (view["tags"], view["has_template"], view["warnings"]) == ([["DÉVELOPPEMENT", 1]], True, [])
     assert api.set_theme("auto")["state"]["theme"] == "auto"
     assert api.set_theme("other")["state"]["theme"] == "auto"
+    assert api.set_theme("paper")["state"]["theme"] == "paper"
+    assert api.set_text_size("large")["state"]["text_size"] == "large"
+    assert api.set_text_size("huge")["state"]["text_size"] == "large"
 
 
 def test_customize_screen(launch, tmp_path):

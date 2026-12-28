@@ -1,6 +1,6 @@
 /* Same tokens as opentkeeper/ui/style.css (docs/charte/dev-ucielab-design.md). */
-@font-face{font-family:Archivo;src:url(fonts/Archivo.ttf);font-weight:100 900;font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/Figtree.ttf);font-weight:300 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2);font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;--bg:#faf8f5;--surface:#fff;--surface2:#f2eee8;--field:#fff;--text:#18181b;--muted:#6b665f;--border:#e6e0d7;--brand:#e2001a;--focus:rgba(226,0,26,.12);--ok:#1d7a4f;--okBg:#e5f4ec;--warn:#94600f;--warnBg:#fbf0dc;--danger:#b42318;--errBg:#fdecea;--strip:#6d655b;--shadow:rgba(24,20,14,.08);--lift:rgba(24,20,14,.45)}
 @media (prefers-color-scheme:dark){:root{--bg:#161514;--surface:#1e1d1b;--surface2:#2b2926;--field:#161514;--text:#f3f1ed;--muted:#a39e97;--border:#33302c;--brand:#ef5350;--focus:rgba(239,83,80,.18);--ok:#6fd3a1;--okBg:#1d3329;--warn:#e7b765;--warnBg:#3a2f1b;--danger:#ff7b72;--errBg:#3a1f1d;--strip:#aaa39a;--shadow:rgba(0,0,0,.3);--lift:rgba(0,0,0,.8)}}
 

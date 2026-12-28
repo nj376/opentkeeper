@@ -198,9 +198,12 @@ Un écran ouvert depuis Time sheets et depuis Réglages, avec les réglages à g
 
 La charte complète est dans `docs/charte/dev-ucielab-design.md` (si le skill **dev-ucielab-design** est installé dans ta session, c'est la même chose). Voici l'essentiel :
 
-- Coque : barre latérale à gauche (240 px, fond `sidebar`, bordure droite), volet principal sur `surface`, en-tête avec titre Archivo 800 21 px et sous-titre 13,5 px `muted`.
+- Le socle graphique (couleurs, polices, icônes, boutons, champs, fenêtres, messages) vient du kit commun U-CIE Labs, copié dans `opentkeeper/ui/ucielab/`. Cette copie ne se modifie pas : on change le kit, puis on le recopie. `ui/style.css` ne contient que ce qui est propre à OpenTKeeper.
+- Coque : barre latérale à gauche (260 px, fond `sidebar`, bordure droite), volet principal sur `surface`, en-tête avec titre Archivo 800 21 px et sous-titre 13,5 px `muted`.
 - Nom de produit « OpenTKeeper » en Archivo 800 suivi d'un point rouge (une forme, pas un caractère). Icône d'appli : carré arrondi couleur `text` avec un T blanc et un petit point rouge en bas à droite.
-- Thèmes **UCIE clair** (par défaut) et **UCIE graphite** (sombre), plus un mode automatique qui suit macOS.
+- Thèmes **UCIE clair** (par défaut), **UCIE graphite** (sombre) et **UCIE papier** (lecture), plus un mode automatique qui suit macOS (clair ou graphite).
+- Taille du texte réglable : normale, grande, très grande.
+- Un message d'erreur reste affiché jusqu'à ce qu'on le ferme ; les autres disparaissent seuls.
 - Le rouge est un accent : points, icône active, chrono en marche, focus. Les boutons principaux sont noirs en thème clair (fond `text`, texte `surface`), jamais rouges.
 - Icônes SVG au trait (style Lucide, 16 à 18 px, épaisseur 1,8). Jamais d'emoji.
 - Pas de tiret cadratin dans les textes. Typographie française : espace insécable avant `: ; ? !`, guillemets « ».
@@ -231,7 +234,7 @@ Interface bilingue **français et anglais** dès la V1, choix dans les Réglages
 3. **Dossiers** : actifs groupés par client avec leur cumul, onglet « Clôturés », création, clôture avec confirmation détaillée.
 4. **Journal** : tranches filtrables par dossier et par période, lignes illisibles signalées, panneau de correction et d'ajout.
 5. **Time sheets** : dossier, période, rangement des actions sous des tags, aperçu des totaux, chemin du fichier produit, bouton Générer. Un bouton ouvre « Personnaliser la time sheet » (6.4).
-6. **Réglages** : dossier racine, langue, thème, durée d'une journée en heures (8 par défaut, propre à chaque Mac), liste des tags, personnalisation et ouverture du modèle Excel, vérification des mises à jour.
+6. **Réglages** : dossier racine, langue, thème, taille du texte, durée d'une journée en heures (8 par défaut, propre à chaque Mac), liste des tags, personnalisation et ouverture du modèle Excel, vérification des mises à jour.
 7. **Mode mini** : petite fenêtre (360 px de large environ) que l'on garde ouverte en permanence, avec option « toujours au premier plan ». Contenu : dossier, action, Start/Pause et Stop, temps depuis Start, total du jour, total du mois, tâche en parallèle et bouton pour en lancer une. Un bouton ouvre la fenêtre complète. L'appli mémorise le dernier mode utilisé.
 8. **À propos** : fenêtre ouverte au-dessus de l'écran en cours, depuis le logo ou le menu, fermée par la croix, Échap ou un clic à côté. Gabarit commun des applis U-CIE Labs (icône, « U-CIE LABS », nom avec point rouge, pastilles version, « Licence MIT », « Vos données restent dans votre dossier », © 2026 Philippe Buschini · www.buschini.com, lien vers le code source, crédits et licences, « fourni « tel quel », sans garantie »).
 9. **Activité** (entre Journal et Time sheets dans le menu) : la charge de travail d'une année, voir 7.5.

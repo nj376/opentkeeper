@@ -12,7 +12,7 @@ from .core.updates import latest
 
 UI = Path(__file__).parent / "ui"
 FULL, MINI = (1280, 860), (360, 640)
-SMALLEST_FULL, SMALLEST_MINI = (760, 600), (340, 420)
+SMALLEST_FULL, SMALLEST_MINI = (780, 600), (340, 420)  # up to 760, the kit hides the side menu
 
 
 def create(config=None, **options):
