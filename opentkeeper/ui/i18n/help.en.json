@@ -245,7 +245,7 @@
     "entries": [
       {
         "question": "How do I use the app on two Macs?",
-        "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme, the length of a day and the pauses belong to each Mac."
+        "answer": "Choose the same Dropbox folder on both, and work on one at a time. Let Dropbox finish synchronizing before you switch. The language, the theme, the text size, the length of a day and the pauses belong to each Mac."
       },
       {
         "question": "Can I start the timer from my iPhone?",
@@ -270,6 +270,10 @@
       {
         "question": "What happens if I change the root folder?",
         "answer": "The app reads and writes in the new folder. The old one is neither moved nor changed. Stop the running timers first."
+      },
+      {
+        "question": "How do I enlarge the text or change the theme?",
+        "answer": "In **Settings**, under Appearance. Three text sizes, and three themes: light, graphite for a dark screen, paper for softer reading. **Automatic** follows the light or dark setting of macOS."
       },
       {
         "question": "How do I update the app?",

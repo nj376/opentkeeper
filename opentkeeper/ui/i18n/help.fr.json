@@ -245,7 +245,7 @@
     "entries": [
       {
         "question": "Comment utiliser l'appli sur deux Mac ?",
-        "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème, la durée d'une journée et les pauses restent propres à chaque Mac."
+        "answer": "Choisissez le même dossier Dropbox sur les deux, et travaillez sur un seul à la fois. Laissez à Dropbox le temps de se synchroniser avant de changer de Mac. La langue, le thème, la taille du texte, la durée d'une journée et les pauses restent propres à chaque Mac."
       },
       {
         "question": "Puis-je lancer le chrono depuis mon iPhone ?",
@@ -270,6 +270,10 @@
       {
         "question": "Que se passe-t-il si je change de dossier racine ?",
         "answer": "L'appli lit et écrit dans le nouveau dossier. L'ancien n'est ni déplacé ni modifié. Arrêtez d'abord les chronos en marche."
+      },
+      {
+        "question": "Comment agrandir le texte ou changer de thème ?",
+        "answer": "Dans **Réglages**, partie Apparence. Trois tailles de texte, et trois thèmes : clair, graphite pour un écran sombre, papier pour une lecture plus douce. **Automatique** suit le réglage clair ou sombre de macOS."
       },
       {
         "question": "Comment mettre l'appli à jour ?",
